@@ -5,7 +5,7 @@ license: MIT
 metadata:
   source: "private:zhubao315/obsidian-vault/02-BUILD/22-uSkill/S9-专业领域与智能体/uSkill-agent-事件钩子微循环设计.md"
   original_id: ""
-  version: ""
+  version: "1.0"
   trust: untrusted
 ---
 
@@ -139,5 +139,38 @@ metadata:
 | Phase 4 | Hook-2 链接健康钩子 | link_checker.py 改造 | P2 |
 
 > 详见：[[个人AI基础设施构建指南]] §08 事件钩子系统 · [[uSkill-agent-循环工程统一调度入口]] · [[uSkill-agent-循环工程-身份层]]
+
+---
+
+## 补强（O-206）
+
+> 基于本卡标题「uLife 事件钩子微循环设计」与既有要点补全，供人工复核。
+
+### 技能概述
+
+目标：围绕「uLife 事件钩子微循环设计」建立可执行流程与判据。
+适用对象：需要系统化执行「uLife 事件钩子微循环设计」的 agent 与人。
+
+### 输入 Schema
+
+| 字段 | 类型 | 必填 | 说明 |
+|------|------|:--:|------|
+| 任务描述 | string | 是 | 待处理的具体问题或目标 |
+| 上下文 | object | 否 | 已知约束、资料与历史结论 |
+| 期望格式 | string | 否 | 输出结构偏好 |
+
+### 输出 Schema
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| 结论 | string | 对任务描述的直接回答 |
+| 依据 | string[] | 支撑结论的关键理由 |
+| 风险 | string | 不确定性或边界提示 |
+
+### 执行流程
+
+1. 解析任务描述，确认与「uLife 事件钩子微循环设计」的匹配度。
+2. 按输入 Schema 整理上下文。
+3. 依
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

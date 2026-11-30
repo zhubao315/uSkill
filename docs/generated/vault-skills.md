@@ -6,7 +6,7 @@ description: 从私有 Obsidian 仓库同步的 570 个个人技能 · 自动生
 # 个人技能库 · 570 个技能
 
 > 本页由 `scripts/sync_private_skills.mjs` 自动生成，来源：`zhubao315/obsidian-vault@main:02-BUILD/22-uSkill`。
-> 生成时间：2026-11-26T04:59:53.289Z。所有条目是**个人技能资产**，标记为 `untrusted`；脚本永不自动执行。
+> 生成时间：2026-11-30T14:23:13.216Z。所有条目是**个人技能资产**，标记为 `untrusted`；脚本永不自动执行。
 
 <div class="vault-filter">
   <input id="vault-search" type="search" placeholder="搜索技能名称…" />
@@ -57,7 +57,7 @@ description: 从私有 Obsidian 仓库同步的 570 个个人技能 · 自动生
 | 技能 | 版本 | 来源 SHA | 正文 |
 |---|---|---|---|
 | [高级全栈开发](/uSkill/skills-from-vault/s2/uskill-architecture-advanced-fullstack-dev/SKILL/) | 3.0 | `90b0e399cc` | [原文](/uSkill/skills-from-vault/s2/uskill-architecture-advanced-fullstack-dev/references/source/) |
-| [CICD流水线设计](/uSkill/skills-from-vault/s2/uskill-architecture-cicd-pipeline-design/SKILL/) | 3.0 | `3b57cf45f0` | [原文](/uSkill/skills-from-vault/s2/uskill-architecture-cicd-pipeline-design/references/source/) |
+| [CICD流水线设计](/uSkill/skills-from-vault/s2/uskill-architecture-cicd-pipeline-design/SKILL/) | 3.0 | `23976adef0` | [原文](/uSkill/skills-from-vault/s2/uskill-architecture-cicd-pipeline-design/references/source/) |
 | [云原生容器化部署](/uSkill/skills-from-vault/s2/uskill-architecture-cloud-native-containerization/SKILL/) | 3.0 | `a40a732ad9` | [原文](/uSkill/skills-from-vault/s2/uskill-architecture-cloud-native-containerization/references/source/) |
 | [容器化应用部署](/uSkill/skills-from-vault/s2/uskill-architecture-containerized-app-deployment/SKILL/) | 3.0 | `cb9ea7f8f4` | [原文](/uSkill/skills-from-vault/s2/uskill-architecture-containerized-app-deployment/references/source/) |
 | [架构设计体系](/uSkill/skills-from-vault/s2/uskill-architecture-design-system/SKILL/) | 3.0 | `85636d6aad` | [原文](/uSkill/skills-from-vault/s2/uskill-architecture-design-system/references/source/) |
@@ -119,7 +119,7 @@ description: 从私有 Obsidian 仓库同步的 570 个个人技能 · 自动生
 | [uSkill-城市风光摄影](/uSkill/skills-from-vault/s3/uskill-creative-de2866/SKILL/) | 3.0.0 | `62985d5284` | [原文](/uSkill/skills-from-vault/s3/uskill-creative-de2866/references/source/) |
 | [夜景摄影](/uSkill/skills-from-vault/s3/uskill-creative-f73598/SKILL/) | 3.0.0 | `f6d803959a` | [原文](/uSkill/skills-from-vault/s3/uskill-creative-f73598/references/source/) |
 | [uSkill-夜景长曝光摄影](/uSkill/skills-from-vault/s3/uskill-creative-332038/SKILL/) | 3.0.0 | `945fa51bb6` | [原文](/uSkill/skills-from-vault/s3/uskill-creative-332038/references/source/) |
-| [uSkill-creative-对称构图](/uSkill/skills-from-vault/s3/uskill-creative-b33a22/SKILL/) | — | `2289a7bf39` | [原文](/uSkill/skills-from-vault/s3/uskill-creative-b33a22/references/source/) |
+| [uSkill-creative-对称构图](/uSkill/skills-from-vault/s3/uskill-creative-b33a22/SKILL/) | 1.0 | `4a7baf4ddb` | [原文](/uSkill/skills-from-vault/s3/uskill-creative-b33a22/references/source/) |
 | [广角镜头](/uSkill/skills-from-vault/s3/uskill-creative-e560f2/SKILL/) | 3.0.0 | `b7d7d24d63` | [原文](/uSkill/skills-from-vault/s3/uskill-creative-e560f2/references/source/) |
 | [微距摄影](/uSkill/skills-from-vault/s3/uskill-creative-c2daed/SKILL/) | 3.0.0 | `9c4dfffc94` | [原文](/uSkill/skills-from-vault/s3/uskill-creative-c2daed/references/source/) |
 | [快门速度](/uSkill/skills-from-vault/s3/uskill-creative-2dae0e/SKILL/) | 3.0.0 | `ae77ad2b49` | [原文](/uSkill/skills-from-vault/s3/uskill-creative-2dae0e/references/source/) |
@@ -192,8 +192,8 @@ description: 从私有 Obsidian 仓库同步的 570 个个人技能 · 自动生
 | [广告创意策略](/uSkill/skills-from-vault/s4/uskill-ad-creative-strategist/SKILL/) | 3.0.0 | `ec969fdb48` | [原文](/uSkill/skills-from-vault/s4/uskill-ad-creative-strategist/references/source/) |
 | [中国电商运营](/uSkill/skills-from-vault/s4/uskill-business-china-ecommerce-ops/SKILL/) | 3.0 | `76f1963b90` | [原文](/uSkill/skills-from-vault/s4/uskill-business-china-ecommerce-ops/references/source/) |
 | [客户点单工作流优化](/uSkill/skills-from-vault/s4/uskill-business-customer-order-workflow-opt/SKILL/) | 3.0 | `c54468b40f` | [原文](/uSkill/skills-from-vault/s4/uskill-business-customer-order-workflow-opt/references/source/) |
-| [OKR制定与执行](/uSkill/skills-from-vault/s4/uskill-business-okr-creation-execution/SKILL/) | 3.0 | `eb36d5a358` | [原文](/uSkill/skills-from-vault/s4/uskill-business-okr-creation-execution/references/source/) |
-| [OKR战略目标管理](/uSkill/skills-from-vault/s4/uskill-business-okr-strategic-goal-mgmt/SKILL/) | 3.0 | `3cba7f6491` | [原文](/uSkill/skills-from-vault/s4/uskill-business-okr-strategic-goal-mgmt/references/source/) |
+| [OKR制定与执行](/uSkill/skills-from-vault/s4/uskill-business-okr-creation-execution/SKILL/) | 3.0 | `3818d779bd` | [原文](/uSkill/skills-from-vault/s4/uskill-business-okr-creation-execution/references/source/) |
+| [OKR战略目标管理](/uSkill/skills-from-vault/s4/uskill-business-okr-strategic-goal-mgmt/SKILL/) | 3.0 | `4f6139ee72` | [原文](/uSkill/skills-from-vault/s4/uskill-business-okr-strategic-goal-mgmt/references/source/) |
 | [决策框架切换](/uSkill/skills-from-vault/s4/uskill-business-f5c5ad/SKILL/) | 3.0.0 | `ddbf7cf1d5` | [原文](/uSkill/skills-from-vault/s4/uskill-business-f5c5ad/references/source/) |
 | [团队心理安全感建设](/uSkill/skills-from-vault/s4/uskill-business-f602ce/SKILL/) | 3.0.0 | `4b4a80e531` | [原文](/uSkill/skills-from-vault/s4/uskill-business-f602ce/references/source/) |
 | [客户发现访谈](/uSkill/skills-from-vault/s4/uskill-business-c88ebe/SKILL/) | 3.0.0 | `2e8b4cddbc` | [原文](/uSkill/skills-from-vault/s4/uskill-business-c88ebe/references/source/) |
@@ -255,7 +255,7 @@ description: 从私有 Obsidian 仓库同步的 570 个个人技能 · 自动生
 | [cognitive golden thread assessment](/uSkill/skills-from-vault/s5/uskill-cognition-cognitive-golden-thread-assessment/SKILL/) | 3.0.0 | `47162e1c16` | [原文](/uSkill/skills-from-vault/s5/uskill-cognition-cognitive-golden-thread-assessment/references/source/) |
 | [cognitive human insight behavioral analysis](/uSkill/skills-from-vault/s5/uskill-cognition-cognitive-human-insight-behavioral-analysis/SKILL/) | 3.0.0 | `35c9971aa3` | [原文](/uSkill/skills-from-vault/s5/uskill-cognition-cognitive-human-insight-behavioral-analysis/references/source/) |
 | [cognitive inductive reasoning](/uSkill/skills-from-vault/s5/uskill-cognition-cognitive-inductive-reasoning/SKILL/) | 3.0.0 | `5c2f21bcd1` | [原文](/uSkill/skills-from-vault/s5/uskill-cognition-cognitive-inductive-reasoning/references/source/) |
-| [cognitive intensive reading methodology](/uSkill/skills-from-vault/s5/uskill-cognition-cognitive-intensive-reading-methodology/SKILL/) | 3.0.0 | `28662d33b1` | [原文](/uSkill/skills-from-vault/s5/uskill-cognition-cognitive-intensive-reading-methodology/references/source/) |
+| [cognitive intensive reading methodology](/uSkill/skills-from-vault/s5/uskill-cognition-cognitive-intensive-reading-methodology/SKILL/) | 3.0.0 | `64bd3bfb9a` | [原文](/uSkill/skills-from-vault/s5/uskill-cognition-cognitive-intensive-reading-methodology/references/source/) |
 | [cognitive intensive study method](/uSkill/skills-from-vault/s5/uskill-cognition-cognitive-intensive-study-method/SKILL/) | — | `149b7e1e61` | [原文](/uSkill/skills-from-vault/s5/uskill-cognition-cognitive-intensive-study-method/references/source/) |
 | [cognitive learning pyramid output](/uSkill/skills-from-vault/s5/uskill-cognition-cognitive-learning-pyramid-output/SKILL/) | 3.0.0 | `9c26552a2f` | [原文](/uSkill/skills-from-vault/s5/uskill-cognition-cognitive-learning-pyramid-output/references/source/) |
 | [cognitive longitudinal comparison protocol](/uSkill/skills-from-vault/s5/uskill-cognition-cognitive-longitudinal-comparison-protocol/SKILL/) | 3.0.0 | `fdf9ecd5e4` | [原文](/uSkill/skills-from-vault/s5/uskill-cognition-cognitive-longitudinal-comparison-protocol/references/source/) |
@@ -375,7 +375,7 @@ description: 从私有 Obsidian 仓库同步的 570 个个人技能 · 自动生
 | [北京文化大使](/uSkill/skills-from-vault/s7/uskill-creative-beijing-culture-ambassador/SKILL/) | 3.0 | `633870980a` | [原文](/uSkill/skills-from-vault/s7/uskill-creative-beijing-culture-ambassador/references/source/) |
 | [葡萄酒供应链管理最佳实践](/uSkill/skills-from-vault/s7/uskill-creative-wine-supply-chain-best-practices/SKILL/) | 3.0 | `b70434b9cf` | [原文](/uSkill/skills-from-vault/s7/uskill-creative-wine-supply-chain-best-practices/references/source/) |
 | [有氧基础 HRV](/uSkill/skills-from-vault/s7/uskill-health-aerobic-base-hrv/SKILL/) | 3.0 | `891718f744` | [原文](/uSkill/skills-from-vault/s7/uskill-health-aerobic-base-hrv/references/source/) |
-| [Bio-Loop-Coros 联动配置](/uSkill/skills-from-vault/s7/uskill-health-bio-loop-coros-linkage/SKILL/) | — | `d29fa1f9fb` | [原文](/uSkill/skills-from-vault/s7/uskill-health-bio-loop-coros-linkage/references/source/) |
+| [Bio-Loop-Coros 联动配置](/uSkill/skills-from-vault/s7/uskill-health-bio-loop-coros-linkage/SKILL/) | 1.0 | `eef0d95e8f` | [原文](/uSkill/skills-from-vault/s7/uskill-health-bio-loop-coros-linkage/references/source/) |
 | [生物节律优化](/uSkill/skills-from-vault/s7/uskill-health-circadian-rhythm-optimization/SKILL/) | 3.0.0 | `73bbc84838` | [原文](/uSkill/skills-from-vault/s7/uskill-health-circadian-rhythm-optimization/references/source/) |
 | [Coros 数据体系](/uSkill/skills-from-vault/s7/uskill-health-coros-data-system/SKILL/) | 3.0 | `009291e871` | [原文](/uSkill/skills-from-vault/s7/uskill-health-coros-data-system/references/source/) |
 | [人际关系](/uSkill/skills-from-vault/s7/uskill-health-interpersonal-relationships/SKILL/) | 3.0.0 | `a675a05ab8` | [原文](/uSkill/skills-from-vault/s7/uskill-health-interpersonal-relationships/references/source/) |
@@ -394,7 +394,7 @@ description: 从私有 Obsidian 仓库同步的 570 个个人技能 · 自动生
 | [晨间例行系统](/uSkill/skills-from-vault/s7/uskill-health-morning-routine-system/SKILL/) | 3.0 | `ca475d7e8e` | [原文](/uSkill/skills-from-vault/s7/uskill-health-morning-routine-system/references/source/) |
 | [营养规划](/uSkill/skills-from-vault/s7/uskill-health-nutrition-planning/SKILL/) | 3.0.0 | `323a61d364` | [原文](/uSkill/skills-from-vault/s7/uskill-health-nutrition-planning/references/source/) |
 | [户外运动规划](/uSkill/skills-from-vault/s7/uskill-health-outdoor-sport-planning/SKILL/) | 3.0.0 | `ec1f4294de` | [原文](/uSkill/skills-from-vault/s7/uskill-health-outdoor-sport-planning/references/source/) |
-| [running data recording and analysis](/uSkill/skills-from-vault/s7/uskill-health-running-data-recording/SKILL/) | 1.0.0 | `9495b46cc7` | [原文](/uSkill/skills-from-vault/s7/uskill-health-running-data-recording/references/source/) |
+| [running data recording and analysis](/uSkill/skills-from-vault/s7/uskill-health-running-data-recording/SKILL/) | 1.0.0 | `f56bb80ba6` | [原文](/uSkill/skills-from-vault/s7/uskill-health-running-data-recording/references/source/) |
 | [睡眠优化](/uSkill/skills-from-vault/s7/uskill-health-sleep-optimization/SKILL/) | 3.0.0 | `d6ef761564` | [原文](/uSkill/skills-from-vault/s7/uskill-health-sleep-optimization/references/source/) |
 | [压力管理](/uSkill/skills-from-vault/s7/uskill-health-stress-management/SKILL/) | 3.0.0 | `3600341b08` | [原文](/uSkill/skills-from-vault/s7/uskill-health-stress-management/references/source/) |
 | [uLife OS v5.0-Operator](/uSkill/skills-from-vault/s7/uskill-health-ulife-os-operator/SKILL/) | 3.0 | `fe7b201345` | [原文](/uSkill/skills-from-vault/s7/uskill-health-ulife-os-operator/references/source/) |
@@ -436,7 +436,7 @@ description: 从私有 Obsidian 仓库同步的 570 个个人技能 · 自动生
 | [productivity p4 agentic finance](/uSkill/skills-from-vault/s8/uskill-productivity-p4-agentic-finance/SKILL/) | 3.0.0 | `1bc15ac350` | [原文](/uSkill/skills-from-vault/s8/uskill-productivity-p4-agentic-finance/references/source/) |
 | [productivity personal efficiency analysis engine](/uSkill/skills-from-vault/s8/uskill-productivity-personal-efficiency-analysis-engine/SKILL/) | 3.0.0 | `0ed22eed7c` | [原文](/uSkill/skills-from-vault/s8/uskill-productivity-personal-efficiency-analysis-engine/references/source/) |
 | [productivity personal efficiency improvement engine](/uSkill/skills-from-vault/s8/uskill-productivity-personal-efficiency-improvement-engine/SKILL/) | 3.0.0 | `0aab95b7f3` | [原文](/uSkill/skills-from-vault/s8/uskill-productivity-personal-efficiency-improvement-engine/references/source/) |
-| [productivity review document checklist](/uSkill/skills-from-vault/s8/uskill-productivity-review-document-checklist/SKILL/) | 3.0.0 | `8f86156c5d` | [原文](/uSkill/skills-from-vault/s8/uskill-productivity-review-document-checklist/references/source/) |
+| [productivity review document checklist](/uSkill/skills-from-vault/s8/uskill-productivity-review-document-checklist/SKILL/) | 3.0.0 | `832da800a2` | [原文](/uSkill/skills-from-vault/s8/uskill-productivity-review-document-checklist/references/source/) |
 | [productivity review document quality](/uSkill/skills-from-vault/s8/uskill-productivity-review-document-quality/SKILL/) | 3.0.0 | `3c0f120b81` | [原文](/uSkill/skills-from-vault/s8/uskill-productivity-review-document-quality/references/source/) |
 | [productivity silent reading meeting](/uSkill/skills-from-vault/s8/uskill-productivity-silent-reading-meeting/SKILL/) | 3.0.0 | `4a622a68ac` | [原文](/uSkill/skills-from-vault/s8/uskill-productivity-silent-reading-meeting/references/source/) |
 | [productivity write prd](/uSkill/skills-from-vault/s8/uskill-productivity-write-prd/SKILL/) | 3.0.0 | `45a2943735` | [原文](/uSkill/skills-from-vault/s8/uskill-productivity-write-prd/references/source/) |
@@ -512,7 +512,7 @@ description: 从私有 Obsidian 仓库同步的 570 个个人技能 · 自动生
 | [Twin MCP 输入契约](/uSkill/skills-from-vault/s9/uskill-agent-twin-mcp-122ee4/SKILL/) | 3.0 | `ac370af098` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-twin-mcp-122ee4/references/source/) |
 | [uLife OS 主入口](/uSkill/skills-from-vault/s9/uskill-agent-ulife-os-2b2ea2/SKILL/) | 3.0.0 | `7c495004dd` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-ulife-os-2b2ea2/references/source/) |
 | [uSkill文档生成 Agent — 实施手册](/uSkill/skills-from-vault/s9/uskill-agent-uskill-agent-a61a8a/SKILL/) | 3.0.0 | `fe8734c068` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-uskill-agent-a61a8a/references/source/) |
-| [uLife 事件钩子微循环设计](/uSkill/skills-from-vault/s9/uskill-agent-378187/SKILL/) | — | `e4864be34e` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-378187/references/source/) |
+| [uLife 事件钩子微循环设计](/uSkill/skills-from-vault/s9/uskill-agent-378187/SKILL/) | 1.0 | `c1500e7ad1` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-378187/references/source/) |
 | [五维 Agent 知识源目录索引](/uSkill/skills-from-vault/s9/uskill-agent-agent-495d97/SKILL/) | 3.0.0 | `e9f4c2f46f` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-agent-495d97/references/source/) |
 | [产品管理：MVP定义与验证](/uSkill/skills-from-vault/s9/uskill-agent-mvp-c15694/SKILL/) | 3.0.0 | `d8a7fc8011` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-mvp-c15694/references/source/) |
 | [产品管理：数据驱动决策](/uSkill/skills-from-vault/s9/uskill-agent-543cc1/SKILL/) | 3.0.0 | `80e0084a66` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-543cc1/references/source/) |
@@ -528,11 +528,11 @@ description: 从私有 Obsidian 仓库同步的 570 个个人技能 · 自动生
 | [后视镜陷阱识别术](/uSkill/skills-from-vault/s9/uskill-agent-8ef8d0/SKILL/) | 3.0.0 | `68b5847fe0` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-8ef8d0/references/source/) |
 | [周报复盘 Agent — 实施手册](/uSkill/skills-from-vault/s9/uskill-agent-agent-59da7d/SKILL/) | 3.0.0 | `19695e4a46` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-agent-59da7d/references/source/) |
 | [外部集成对接 Agent — 实施手册](/uSkill/skills-from-vault/s9/uskill-agent-agent-8b6697/SKILL/) | 3.0.0 | `d99c7083db` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-agent-8b6697/references/source/) |
-| [uSkill-agent-定时自动化可靠性协议](/uSkill/skills-from-vault/s9/uskill-agent-0f49fd/SKILL/) | 1.0.0 | `afd04ba23f` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-0f49fd/references/source/) |
+| [uSkill-agent-定时自动化可靠性协议](/uSkill/skills-from-vault/s9/uskill-agent-0f49fd/SKILL/) | 1.0.0 | `04d81a8b82` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-0f49fd/references/source/) |
 | [年度总结生成 Agent — 实施手册](/uSkill/skills-from-vault/s9/uskill-agent-agent-5b4471/SKILL/) | 3.0.0 | `15e9ab6874` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-agent-5b4471/references/source/) |
 | [循环工程-审计-调度数据契约-v1.2](/uSkill/skills-from-vault/s9/uskill-agent-216e5b/SKILL/) | v1.2 | `04797ccd27` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-216e5b/references/source/) |
 | [uSkill-循环工程-身份层](/uSkill/skills-from-vault/s9/uskill-agent-0e94b0/SKILL/) | 3.0.0 | `84b00042ed` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-0e94b0/references/source/) |
-| [uSkill-循环工程统一调度入口](/uSkill/skills-from-vault/s9/uskill-agent-b3dc18/SKILL/) | 3.3.0 | `107977a6cd` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-b3dc18/references/source/) |
+| [uSkill-循环工程统一调度入口](/uSkill/skills-from-vault/s9/uskill-agent-b3dc18/SKILL/) | 3.3.0 | `106786df2c` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-b3dc18/references/source/) |
 | [情绪传染免疫](/uSkill/skills-from-vault/s9/uskill-agent-b85e5b/SKILL/) | 3.0.0 | `d87f780f67` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-b85e5b/references/source/) |
 | [技术博客写作 Agent — 实施手册](/uSkill/skills-from-vault/s9/uskill-agent-agent-41a1fa/SKILL/) | 3.0.0 | `a47406dce4` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-agent-41a1fa/references/source/) |
 | [uSkill-技术方案评估](/uSkill/skills-from-vault/s9/uskill-agent-0e4785/SKILL/) | 3.0.0 | `ac7a518bd8` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-0e4785/references/source/) |
@@ -567,14 +567,14 @@ description: 从私有 Obsidian 仓库同步的 570 个个人技能 · 自动生
 | [长期影响评估 Agent — 实施手册](/uSkill/skills-from-vault/s9/uskill-agent-agent-eec42b/SKILL/) | 3.0.0 | `1b06548009` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-agent-eec42b/references/source/) |
 | [预测校准 Agent — 实施手册](/uSkill/skills-from-vault/s9/uskill-agent-agent-336030/SKILL/) | 3.0.0 | `b93675e67e` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-agent-336030/references/source/) |
 | [风险评估 Agent — 实施手册](/uSkill/skills-from-vault/s9/uskill-agent-agent-58f49e/SKILL/) | 3.0.0 | `24c4ff17ef` | [原文](/uSkill/skills-from-vault/s9/uskill-agent-agent-58f49e/references/source/) |
-| [A2A 跨循环通信协议 v1](/uSkill/skills-from-vault/s9/uskill-architecture-a2a-cross-cycle-protocol/SKILL/) | — | `cf76a2fe3c` | [原文](/uSkill/skills-from-vault/s9/uskill-architecture-a2a-cross-cycle-protocol/references/source/) |
-| [循环工程-统一 Schema 接口化](/uSkill/skills-from-vault/s9/uskill-architecture-cycle-engineering-schema/SKILL/) | — | `ac1f216e08` | [原文](/uSkill/skills-from-vault/s9/uskill-architecture-cycle-engineering-schema/references/source/) |
+| [A2A 跨循环通信协议 v1](/uSkill/skills-from-vault/s9/uskill-architecture-a2a-cross-cycle-protocol/SKILL/) | — | `da3f712d09` | [原文](/uSkill/skills-from-vault/s9/uskill-architecture-a2a-cross-cycle-protocol/references/source/) |
+| [循环工程-统一 Schema 接口化](/uSkill/skills-from-vault/s9/uskill-architecture-cycle-engineering-schema/SKILL/) | 1.0 | `fa000b34dc` | [原文](/uSkill/skills-from-vault/s9/uskill-architecture-cycle-engineering-schema/references/source/) |
 | [BIM与建筑信息模型](/uSkill/skills-from-vault/s9/uskill-bim-specialist/SKILL/) | 3.0.0 | `30ff6866bd` | [原文](/uSkill/skills-from-vault/s9/uskill-bim-specialist/references/source/) |
 | [生物算力预警 Agent — 实施手册](/uSkill/skills-from-vault/s9/uskill-bio-compute-alert/SKILL/) | 3.0.0 | `255c54a223` | [原文](/uSkill/skills-from-vault/s9/uskill-bio-compute-alert/references/source/) |
-| [uSkill-书-AI交付纪律](/uSkill/skills-from-vault/s9/uskill-book-ai-cfb243/SKILL/) | 1.0.0 | `2e14ae199f` | [原文](/uSkill/skills-from-vault/s9/uskill-book-ai-cfb243/references/source/) |
-| [uSkill-书-时间的纪律](/uSkill/skills-from-vault/s9/uskill-book-1c4d8f/SKILL/) | 1.0.0 | `61d255ac59` | [原文](/uSkill/skills-from-vault/s9/uskill-book-1c4d8f/references/source/) |
-| [uSkill-书-知识库工程学](/uSkill/skills-from-vault/s9/uskill-book-52bc6b/SKILL/) | 1.0.0 | `b52eb843c7` | [原文](/uSkill/skills-from-vault/s9/uskill-book-52bc6b/references/source/) |
-| [uSkill-书-身体的纪律](/uSkill/skills-from-vault/s9/uskill-book-f9e579/SKILL/) | 1.0.0 | `48709fd07e` | [原文](/uSkill/skills-from-vault/s9/uskill-book-f9e579/references/source/) |
+| [uSkill-书-AI交付纪律](/uSkill/skills-from-vault/s9/uskill-book-ai-cfb243/SKILL/) | 1.0.0 | `86eddd11eb` | [原文](/uSkill/skills-from-vault/s9/uskill-book-ai-cfb243/references/source/) |
+| [uSkill-书-时间的纪律](/uSkill/skills-from-vault/s9/uskill-book-1c4d8f/SKILL/) | 1.0.0 | `bb8d9cb48c` | [原文](/uSkill/skills-from-vault/s9/uskill-book-1c4d8f/references/source/) |
+| [uSkill-书-知识库工程学](/uSkill/skills-from-vault/s9/uskill-book-52bc6b/SKILL/) | 1.0.0 | `0aa2f8383d` | [原文](/uSkill/skills-from-vault/s9/uskill-book-52bc6b/references/source/) |
+| [uSkill-书-身体的纪律](/uSkill/skills-from-vault/s9/uskill-book-f9e579/SKILL/) | 1.0.0 | `d30f31eef7` | [原文](/uSkill/skills-from-vault/s9/uskill-book-f9e579/references/source/) |
 | [地图制图设计](/uSkill/skills-from-vault/s9/uskill-cartography-design/SKILL/) | 3.0.0 | `a125631c64` | [原文](/uSkill/skills-from-vault/s9/uskill-cartography-design/references/source/) |
 | [代码审查 Agent — 实施手册](/uSkill/skills-from-vault/s9/uskill-code-review/SKILL/) | 3.0.0 | `b7e9f58423` | [原文](/uSkill/skills-from-vault/s9/uskill-code-review/references/source/) |
 | [认知偏差检测 Agent — 实施手册](/uSkill/skills-from-vault/s9/uskill-cognitive-bias-detect/SKILL/) | 3.0.0 | `a08d45fc21` | [原文](/uSkill/skills-from-vault/s9/uskill-cognitive-bias-detect/references/source/) |
@@ -611,7 +611,7 @@ description: 从私有 Obsidian 仓库同步的 570 个个人技能 · 自动生
 | [人生操作系统进化-Schema-v2](/uSkill/skills-from-vault/s9/uskill-meta-life-os-evolve/SKILL/) | 3.0.0 | `cbbbf429ac` | [原文](/uSkill/skills-from-vault/s9/uskill-meta-life-os-evolve/references/source/) |
 | [晨间计划生成 Agent — 实施手册](/uSkill/skills-from-vault/s9/uskill-morning-plan/SKILL/) | 3.0.0 | `3ba3bc8ced` | [原文](/uSkill/skills-from-vault/s9/uskill-morning-plan/references/source/) |
 | [多人联网系统设计](/uSkill/skills-from-vault/s9/uskill-multiplayer-systems/SKILL/) | 3.0.0 | `e02794e9cf` | [原文](/uSkill/skills-from-vault/s9/uskill-multiplayer-systems/references/source/) |
-| [音乐中枢 — 歌单同步·歌曲赏析·音乐人分析](/uSkill/skills-from-vault/s9/uskill-music-hub/SKILL/) | 1.0.0 | `019a60a644` | [原文](/uSkill/skills-from-vault/s9/uskill-music-hub/references/source/) |
+| [音乐中枢 — 歌单同步·歌曲赏析·音乐人分析](/uSkill/skills-from-vault/s9/uskill-music-hub/SKILL/) | 1.0.0 | `e663e34007` | [原文](/uSkill/skills-from-vault/s9/uskill-music-hub/references/source/) |
 | [游戏叙事设计](/uSkill/skills-from-vault/s9/uskill-narrative-designer/SKILL/) | 3.0.0 | `49d0a17729` | [原文](/uSkill/skills-from-vault/s9/uskill-narrative-designer/references/source/) |
 | [开放世界构建](/uSkill/skills-from-vault/s9/uskill-open-world-builder/SKILL/) | 3.0.0 | `4c16b7f6a5` | [原文](/uSkill/skills-from-vault/s9/uskill-open-world-builder/references/source/) |
 | [开源项目运维 Agent — 实施手册](/uSkill/skills-from-vault/s9/uskill-oss-ops/SKILL/) | 3.0.0 | `09888efd26` | [原文](/uSkill/skills-from-vault/s9/uskill-oss-ops/references/source/) |
@@ -628,12 +628,12 @@ description: 从私有 Obsidian 仓库同步的 570 个个人技能 · 自动生
 | [visionOS空间计算](/uSkill/skills-from-vault/s9/uskill-visionos-development/SKILL/) | 3.0.0 | `8c9c66ebbe` | [原文](/uSkill/skills-from-vault/s9/uskill-visionos-development/references/source/) |
 | [WebGIS开发](/uSkill/skills-from-vault/s9/uskill-webgis-developer/SKILL/) | 3.0.0 | `5285776aab` | [原文](/uSkill/skills-from-vault/s9/uskill-webgis-developer/references/source/) |
 | [XR交互设计](/uSkill/skills-from-vault/s9/uskill-xr-interaction-design/SKILL/) | 3.0.0 | `e30ca20942` | [原文](/uSkill/skills-from-vault/s9/uskill-xr-interaction-design/references/source/) |
-| [uSkill-价值偏离检测-v1](/uSkill/skills-from-vault/s9/uskill-v1-bbeec7/SKILL/) | 1.0.0 | `e4074a4c62` | [原文](/uSkill/skills-from-vault/s9/uskill-v1-bbeec7/references/source/) |
+| [uSkill-价值偏离检测-v1](/uSkill/skills-from-vault/s9/uskill-v1-bbeec7/SKILL/) | 1.0.0 | `e1a3ff33a6` | [原文](/uSkill/skills-from-vault/s9/uskill-v1-bbeec7/references/source/) |
 | [uSkill-引用桥接方案](/uSkill/skills-from-vault/s9/uskill-dc02c3/SKILL/) | 1.0.0 | `1aa32e9938` | [原文](/uSkill/skills-from-vault/s9/uskill-dc02c3/references/source/) |
 | [循环工程全量审计-2026-07-06](/uSkill/skills-from-vault/s9/skill-9b666349-9b6663/SKILL/) | 3.0 | `8e03d74121` | [原文](/uSkill/skills-from-vault/s9/skill-9b666349-9b6663/references/source/) |
 | [转录本挖矿 — 归因库](/uSkill/skills-from-vault/s9/skill-b28a3022/SKILL/) | — | `3690862171` | [原文](/uSkill/skills-from-vault/s9/skill-b28a3022/references/source/) |
-| [骨架B-C批量收口补丁方案-2026-08-10](/uSkill/skills-from-vault/s9/b-c-2026-08-10-8f16ce/SKILL/) | — | `2205a4a45e` | [原文](/uSkill/skills-from-vault/s9/b-c-2026-08-10-8f16ce/references/source/) |
-| [骨架分级标准记录-2026-08-08](/uSkill/skills-from-vault/s9/skill-dff4283e-dff428/SKILL/) | — | `d221b79348` | [原文](/uSkill/skills-from-vault/s9/skill-dff4283e-dff428/references/source/) |
+| [骨架B-C批量收口补丁方案-2026-08-10](/uSkill/skills-from-vault/s9/b-c-2026-08-10-8f16ce/SKILL/) | — | `6cbc1b202a` | [原文](/uSkill/skills-from-vault/s9/b-c-2026-08-10-8f16ce/references/source/) |
+| [骨架分级标准记录-2026-08-08](/uSkill/skills-from-vault/s9/skill-dff4283e-dff428/SKILL/) | — | `6eb838cef2` | [原文](/uSkill/skills-from-vault/s9/skill-dff4283e-dff428/references/source/) |
 
 
 ## skill-82cb256a <small>(2)</small>

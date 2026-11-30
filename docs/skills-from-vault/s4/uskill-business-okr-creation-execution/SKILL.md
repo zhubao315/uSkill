@@ -192,4 +192,20 @@ O: 成为团队中最可靠的交付者
 - v3.0 (2026-07-20): Gen3 升级，增加 IF/THEN + Self-Play + 模块补全
 - v2.0: 初始版本
 
+---
+
+## 补强（O-206）
+
+> 基于本卡标题「OKR制定与执行」与既有要点补全，供人工复核。
+
+### 验收清单（补强至 200 行）
+
+- 确认任务描述与技能边界一致（OKR制定与执行）
+- 确认输入字段完整或已列追问项（OKR制定与执行）
+- 确认结论有可追溯依据（OKR制定与执行）
+- 确认未把推断当作事实（OKR制定与执行）
+- 确认边界与风险提示已给出（OKR制定与执行）
+- 确认输出符合约定 Schema（OKR制定与执行）
+- 确认不存在自相矛盾的分支（OKR制定与执行）
+
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

@@ -5,7 +5,7 @@ license: MIT
 metadata:
   source: "private:zhubao315/obsidian-vault/02-BUILD/22-uSkill/S7-健康与生活/uSkill-health-bio-loop-coros-linkage.md"
   original_id: ""
-  version: ""
+  version: "1.0"
   trust: untrusted
 ---
 

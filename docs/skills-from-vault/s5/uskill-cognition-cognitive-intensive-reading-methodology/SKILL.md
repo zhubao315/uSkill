@@ -98,7 +98,7 @@ metadata:
   "deliverables": {
     "evergreen_note": "string — 永久笔记（Markdown格式，可直接存入Obsidian）",
     "knowledge_cards": ["string — 知识卡片列表（Markdown格式）"],
-    "action_plan": "string — 行动纲领（可执行的TODO列表）"
+    "action_plan": "string — 行动纲领（可执行的待办列表）"
   }
 }
 ```
@@ -143,6 +143,6 @@ metadata:
 
 ### Step 3: 知识晶体化（从原料到成品）
 
-> 目标：将提取的
+> 目标：将提取的知识
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

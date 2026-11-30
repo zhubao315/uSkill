@@ -5,7 +5,7 @@ license: MIT
 metadata:
   source: "private:zhubao315/obsidian-vault/02-BUILD/22-uSkill/S9-专业领域与智能体/uSkill-architecture-cycle-engineering-schema.md"
   original_id: ""
-  version: ""
+  version: "1.0"
   trust: untrusted
 ---
 
