@@ -173,30 +173,21 @@ metadata:
 
 ---
 
-## 📖 Context Read `[v3新增]`
+## 🔄 IF/THEN 决策分支
 
-> 来源：taste-skill 的 Brief Inference + Design Read
+- IF 输入信息矛盾（A 说东 B 说西）→ THEN 启动反默认纪律，要求提供原始来源验证
+- IF 分析深度不足（仅表面描述）→ THEN 追问"为什么"三次，挖掘底层原因
+- IF 输出含未经验证的假设 → THEN 标记假设 + 要求提供验证方案
+- ELSE（分析完整且有据）→ THEN 输出结论 + 可操作建议
 
-在执行前，先输出一行判断：
 
-> "Reading this as: [认知任务] for [思考深度], with [问题复杂度], leaning toward [思维框架/分析工具]."
+## 🧪 Self-Play 测试用例
 
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
-
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
-
----
-
-## 🚫 Anti-Rationalization Table `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的核心创新
-
-| Agent 常见借口 | 反驳 |
-|--------------|------|
-
+| # | 场景 | 输入 | 预期输出 | 验证点 |
+|---|------|------|----------|--------|
+| 1 | 正常分析 | 完整输入 + 明确目标 | 结构化分析报告 | 逻辑清晰 + 有据可查 |
+| 2 | 矛盾输入 | 两个来源观点相反 | 反默认纪律触发 | 要求原始来源 |
+| 3 | 表面分析 | 仅描述现象 | 追问三次后深度报告 | 触及底层原因 |
+| 4 | 含假设 | 分析含未验证假设 | 假
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

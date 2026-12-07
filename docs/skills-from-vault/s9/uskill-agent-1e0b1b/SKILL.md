@@ -127,98 +127,6 @@ else:
 
 ---
 
-## 📖 Context Read `[v3新增]`
-
-> 来源：taste-skill 的 Brief Inference + Design Read
-
-在执行前，先输出一行判断：
-
-> "Reading this as: [健康任务] for [身体状况], with [生活方式], leaning toward [干预方案]."
-
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
-
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
-
----
-
-## 🚫 Anti-Rationalization Table `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的核心创新
-
-| Agent 常见借口 | 反驳 |
-|--------------|------|
-| ""偶尔熬夜没关系"" | "偶尔=经常的开始" |
-| ""年轻扛得住"" | "年轻时透支的，中年后加倍还" |
-| ""吃保健品就行了"" | "保健品≠健康饮食+运动" |
-
----
-
-## 🛡️ Three-Tier Boundaries `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的边界系统
-
-### ✅ Always do（自动执行）
-- 执行核心功能（见原技能流程）
-- 输出结构化结果
-- 检查常见错误
-
-### ⚠️ Ask first（先问再做）
-- 用户意图不明确时
-- 操作不可逆时
-- 涉及外部系统时
-
-### 🚫 Never do（绝对禁止）
-- 不跳过验证步骤
-- 不在用户未确认时执行高风险操作
-- 不伪装成功（失败就上报）
-
----
-
-## 🔒 Gated Workflow `[v3新增]`
-
-> 来源：addyosmani 的门禁 + claude-skills 的 Agent Harness
-
-```
-DISCUSS → PLAN → EXECUTE → VERIFY → CLOSE
-   ↓         ↓        ↓          ↓        ↓
- Context   方案     执行      证据     Done/
- Read     确认     任务      检查    Escalate
-```
-
-### Phase 1: DISCUSS
-- [ ] 输出 Context Read 一行判断
-- [ ] 确认用户意图
-- [ ] 确认约束条件
-
-### Phase 2: PLAN
-- [ ] 制定执行方案
-- [ ] 确认资源可用
-- [ ] 人工审批计划
-
-### Phase 3: EXECUTE
-- [ ] 逐个任务实现
-- [ ] 每步有输出记录
-
-### Phase 4: VERIFY
-- [ ] 检查核心输出
-- [ ] 验证完整性
-- [ ] 输出证据
-
-### Phase 5: CLOSE
-- [ ] 所有检查通过 → 标记完成
-- [ ] 有未通过项 → 升级给人类
-- [ ] 预算耗尽 → 强制升级，不伪装成功
-
-
-**相关概念**：[[姿势跑法]] · [[有氧基础训练]]
-
----
-
-
 ## 📥 输入 Schema
 
 | 参数 | 类型 | 必填 | 说明 |
@@ -258,6 +166,19 @@ DISCUSS → PLAN → EXECUTE → VERIFY → CLOSE
 要求：
 1. IF HRV < baseline*0.90 OR 主观疲劳度 > 7 THEN 降载 30%
 2. IF 睡眠质量 < 5 THEN 取消高强度训练，替换为 Zone2 恢复跑
-3. 输出调整后的训练计划 +
+3. 输出调整后的训练计划 + 调整理由
+输出格式：
+- 状态：[REDUCED / MAINTAINED / CANCELLED]
+- 调整后计划：[具体训练内容]
+- 理由：[数据驱动的解释]
+```
+
+**使用说明**：
+- 输出格式可根据需要修改
+
+## 🧪 Self-Play 测试用例
+
+| # | 场景 | 输入 | 预期输出 | 验证点 |
+|---|------|------|----------|--------|
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

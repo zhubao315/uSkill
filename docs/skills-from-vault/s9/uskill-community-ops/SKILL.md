@@ -46,29 +46,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [活跃度巡检] → 检查各社群活跃度指标
-   → 新增消息数、活跃用户数、新增成员数
-   → 判断条件：活跃度 vs 昨日？
-     → 下降>30%：标注为"低活跃预警"
-     → 持平/上升：正常
-
-2. [待处理回复] → 处理待回复问题
-   → 识别@提及、私信、常见问题
-   → 生成回复建议
-
-3. [高价值识别] → 识别高价值内容
-   → 标准：点赞>5、评论>3、被引用
-   → 标注内容类型（技术分享/问题讨论/资源推荐）
-
-4. [运维报告] → 生成结构化日报
-   → 活跃度汇总 + 高价值内容 + 待处理事项
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准巡检 Prompt
@@ -220,63 +197,11 @@ description: |
 
 ---
 
-## 📖 Context Read `[v3新增]`
+## 🔄 IF/THEN 决策分支
 
-> 来源：taste-skill 的 Brief Inference + Design Read
-
-在执行前，先输出一行判断：
-
-> "Reading this as: [效率任务] for [工具熟悉度], with [时间约束], leaning toward [工具/方法]."
-
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
-
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
-
----
-
-## 🚫 Anti-Rationalization Table `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的核心创新
-
-| Agent 常见借口 | 反驳 |
-|--------------|------|
-| ""以后再优化流程"" | "以后不会来，现在就做" |
-| ""手动操作更快"" | "手动=不可重复=不可审计" |
-| ""这个工具太复杂了"" | "复杂是暂时的，低效是永久的" |
-
----
-
-## 🛡️ Three-Tier Boundaries `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的边界系统
-
-### ✅ Always do（自动执行）
-- 执行核心功能（见原技能流程）
-- 输出结构化结果
-- 检查常见错误
-
-### ⚠️ Ask first（先问再做）
-- 用户意图不明确时
-- 操作不可逆时
-- 涉及外部系统时
-
-### 🚫 Never do（绝对禁止）
-- 不跳过验证步骤
-- 不在用户未确认时执行高风险操作
-- 不伪装成功（失败就上报）
-
----
-
-## 🔒 Gated Workflow `[v3新增]`
-
-> 来源：addyosmani 的门禁 + claude-skills 的 Agent Harness
-
-```
-DISCUSS → PLAN → EXECUTE → VERIFY → CLOSE
-   ↓         ↓        ↓       
+- IF 输入数据质量不足以支撑自动化决策 → THEN 转交人工判断，输出不确定性说明
+- IF 执行过程中遇到未预期的异常 → THEN 记录异常 + 降级处理 + 升级给人类
+- IF 输出结果置信度 < 0.6 → THEN 标记低置信度 + 要求人工验证
+- ELSE（所有检查通过）→ THEN 输出结果 + 验证证据
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

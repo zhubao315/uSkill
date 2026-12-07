@@ -49,36 +49,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [目标提取] → 从本周目标中识别今日最重要的3件事
-   → 判断条件：昨日是否有未完成的P0任务？
-     → 是：继承为今日P0
-     → 否：从本周目标中选最重要的
-
-2. [精力匹配] → 根据精力分布安排日程
-   → 高精力时段(09:00-12:00) → 安排P0任务
-   → 中精力时段(14:00-17:00) → 安排P1任务
-   → 低精力时段(17:00后) → 安排P2任务
-   → 判断条件：精力低(energy_level=low)？
-     → 是：减少任务量，增加休息时间
-     → 否：正常安排
-
-3. [耗时预估] → 为每件事预估耗时
-   → 规则：参考历史数据（如有）
-   → 规则：预估×1.2（缓冲时间）
-
-4. [固定插入] → 插入固定事项
-   → 判断条件：固定事项总时长 > 可用时间的50%？
-     → 是：标注"时间紧张"，P2延后
-     → 否：正常插入
-
-5. [输出计划] → 生成结构化计划
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准生成 Prompt
@@ -243,29 +213,5 @@ description: |
 
 
 ---
-
-## 📖 Context Read `[v3新增]`
-
-> 来源：taste-skill 的 Brief Inference + Design Read
-
-在执行前，先输出一行判断：
-
-> "Reading this as: [效率任务] for [工具熟悉度], with [时间约束], leaning toward [工具/方法]."
-
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
-
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
-
----
-
-## 🚫 Anti-Rationalization Table `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的核心创新
-
-| Agent 常见借口 | 反驳 
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

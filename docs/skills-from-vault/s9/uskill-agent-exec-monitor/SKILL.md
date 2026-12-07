@@ -49,46 +49,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [日志解析] → 解析执行日志
-   → 提取：Agent名称、执行状态、耗时、错误信息
-   → IF 日志格式异常 → 跳过该条日志+标注
-
-2. [统计计算] → 计算成功率和合规率
-   → 成功率 = 成功数 / 总数 × 100%
-   → 合规率 = 合规数 / 总数 × 100%
-   → IF 成功率 < 80% → 标注为"执行异常"
-
-3. [异常检测] → 识别异常模式
-   → 连续失败：同一Agent连续3次失败 → 🔴 P0
-   → 超时：单次执行 > 阈值 → 🟡 P1
-   → 合规违规：违反规则 → 🔴 P0
-   → IF 检测到P0异常 → 立即生成预警
-
-4. [分类评级] → 按严重度分级
-   → P0：连续失败、数据泄露、严重合规违规
-   → P1：单次失败、性能下降>20%
-   → P2：偶发异常、轻微波动
-   → THEN 输出分级报告
-
-5. [建议生成] → 基于异常类型生成优化建议
-   → 连续失败 → 检查Agent配置/依赖
-   → 超时 → 检查网络/模型响应
-   → 合规违规 → 更新规则+培训
-
-6. [输出报告] → 统计 + 异常 + 建议
-```
-1. 解析执行日志 → 统计成功率和合规率
-2. 异常检测 → 识别失败模式、超时、违规操作
-3. 分类评级 → 按严重度分为P0/P1/P2
-4. 生成建议 → 基于异常类型生成优化建议
-5. 输出报告 → 结构化监控报告
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准监控 Prompt
@@ -254,13 +214,5 @@ description: |
 
 
 ---
-
-## 📖 Context Read `[v3新增]`
-
-> 来源：taste-skill 的 Brief Inference + Design Read
-
-在执行前，先输出一行判断：
-
-> "Reading this as: [健康任务] for [身体状况], with [生活方式],
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

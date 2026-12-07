@@ -4,7 +4,7 @@ description: "在知识库悄悄变乱之前就闻到熵增的味道，用可追
 license: MIT
 metadata:
   source: "private:zhubao315/obsidian-vault/02-BUILD/22-uSkill/S9-专业领域与智能体/uSkill-agent-system-entropy-detection.md"
-  original_id: "SKL-7203"
+  original_id: "SKL-7233"
   version: "3.0.0"
   trust: untrusted
 ---
@@ -57,23 +57,6 @@ metadata:
   ]
 }
 ```
-
-## 🔄 执行流程
-
-1. **采集**：从 trend.json 拉取最新 L1/L2/L3 指标与 `trend_delta`。
-2. **归一化**：每个指标按方向映射到 [0,1] 的"混乱度"分量（higher-better 反向计分）。
-3. **加权合成**：EI = Σ(分量 × 权重)，权重见下方质量自检。
-4. **阈值判定**：逐项对比阈值，产出 `normal / warning / critical`。
-5. **队列生成**：按 `ei_contrib` 降序排列治理动作。
-6. **回流**：将 `govern_queue` 写入次日晨间计划置顶（P0/P1）。
-
-### 决策分支（IF / THEN）
-
-- IF `broken_link_rate` ≥ 0.10 → THEN 触发审计熔断，纳入 P0，立即启动死链收容。
-- IF `dominant_domain_pct` ≥ 40 → THEN 红色熔断，强制重分类骨架笔记至其他维度（偏科治理）。
-- IF `tag_compliance` < 1.0 → THEN 启动脏标签零容忍，阻断并提示归类（Yellow 预警在 35%–40% 限流）。
-- IF `trend_delta` 中任一指标恶化 > 10% → THEN 标注 `📈 趋势异常` 并生成对应行动建议。
-- IF `short_file_rate` 连续 2 周上升 → THEN 触发骨架折叠 SOP，合并 D1-A3-I3 空壳。
 
 ## 📝 Prompt 模板
 
@@ -145,6 +128,17 @@ EI 合成权重（可溯源，合计 1.0）：
 
 ### 熵增信号字典（可追踪定义）
 
-- **断链率** `broken_link_rate = 断链数 / 总 wikilink 数`（lower-better）。剔除 `audit_exce
+- **断链率** `broken_link_rate = 断链数 / 总 wikilink 数`（lower-better）。剔除 `audit_exceptions.json` 豁免项后计算。
+- **孤岛率** `orphan_rate = 无出入链笔记 / 总笔记`（lower-better）。排除 08-CALENDAR 与 7 天内新创闪念。
+- **标签合规率** `tag_compliance`（higher-better）。非标标签即时阻断，目标 100%。
+- **短文件率** `short_file_rate = <500B 笔记 / 总笔记`（lower-better）。
+- **领域主导度** `dominant_domain_pct`（lower-better）。单一维度标签权重，阈值 40%。
+- **MOC 覆盖率** `moc_coverage`（higher-better）。核心 MOC 对子域高频笔记覆盖率，阈值 85%。
+
+> 任一数字均来自 `00-META/审计/trend.json`，与 [[uSkill-agent-全局审计专项循环]] 同源，保证可溯源。
+
+### EI 合成示例（可反推验证）
+
+取 2026-06-25 快照：broken_link_rate=1.58% → 分量=1.58/2×0.25≈0.20；orphan_rate=14.8% → 分量=14.8/5×0.20≈0.59；tag_compliance=100% → 分量=0；short_file_rate 假设 0.8% → 0.8/1×0.10≈0.08；dominant_domain_pct=39.4% → 39.4/4
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

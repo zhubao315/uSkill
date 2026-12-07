@@ -11,210 +11,85 @@ metadata:
 
 # Prompt工程进阶
 
-description: |
-  当用户需要设计高级 Prompt（CoT、少样本学习、自洽性验证、元提示词）时使用此 Skill。
-  触发词包括：'Prompt工程'、'思维链'、'CoT'、'少样本'、'few-shot'、'自洽性'、'元提示词'。
-  当用户需要"更高质量的 AI 输出"、"复杂推理任务"、"一致性要求高"时，
-  即使未直接说"Prompt工程"，也应使用此 Skill。
-  不适用于简单的单轮对话。遇到复杂推理和高质量生成需求时优先使用。
+> 边界：本卡管「单次调用的提示词结构与评测」，不管多轮上下文工程的全部策略（→ [[上下文工程（Context Engineering）]]），也不管版本发布流程（→ [[Prompt版本管理与测试]]）。
 
----
+## 1. 提示词的五段结构
 
-# uSkill-901: Prompt工程进阶
+固定顺序，缺一段就少一类约束：
 
-## 🎯 目标
+| 段 | 内容 | 建议长度 |
+|---|---|---|
+| 角色 | 谁、什么视角、什么不能做 | 1–2 句 |
+| 任务 | 一个动词开头的目标 + 完成定义 | 2–4 句 |
+| 约束 | 硬规则清单，每条可判定 | ≤ 12 条 |
+| 输入 | 用 `<data>` 包裹，标明字段 | 按需 |
+| 输出 | Schema / 示例 / 长度上限 | 1 个正例 |
 
-> 应用 CoT、少样本学习、自洽性验证等高级 Prompt 技术，提升 AI 输出的质量和一致性。
+超过 12 条约束后，模型对末尾规则的遵守率明显下降；把次要规则移到「输出前自检」段，比继续堆在开头有效。
 
-**核心价值**：从"能用"到"好用"，让 AI 在复杂任务上达到专业水平。
+## 2. 技术选择表（按任务类型，不按流行度）
 
-**适用场景**：
-- 复杂逻辑推理任务
-- 多步骤决策分析
-- 需要高一致性的批量生成
-- 专业领域问答
-- 代码审查与优化
+| 任务 | 技术 | 关键参数 | 不适用 |
+|---|---|---|---|
+| 分类/抽取 | Few-shot + JSON Schema | 示例 3–5 条，温度 0 | 示例 > 8 条会挤占输入 |
+| 多步推理 | CoT | 「先列步骤再给结论」 | 简单事实题会凭空造步骤 |
+| 高 stakes 判断 | Self-consistency | n=5，取多数票 | 成本 ×5，延迟 ×3 |
+| 工具调用 | ReAct / function calling | 工具 ≤ 10 个 | 工具多时先做路由 |
+| 长文改写 | 分段 + 全局提纲 | 单段 ≤ 2,000 tokens | 一次性塞 50k 会丢中段 |
+| 稳定输出 | 结构化输出 + 枚举 | `enum` 穷举，禁止自由文本 | 开放创作 |
 
----
+## 3. 上下文摆放：位置影响召回
 
-## 📥 输入
+- 长上下文存在「中间遗忘」：开头与结尾的信息利用率最高，中段最容易被忽略。
+- 把最关键的 3 条约束放在系统提示末尾再重复一次，遵循率通常提升。
+- 输入超过 32k tokens 时，先做摘要再拼装；摘要保留数字、专名、否定句。
+- 用分隔符（`<context>`、`---`、`###`）隔离指令与数据，降低注入成功率。
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
-|------|------|:----:|--------|------|
-| `task` | `string` | ✅ | — | 需要 AI 完成的任务描述 |
-| `technique` | `enum` | ❌ | `auto` | `cot` / `few_shot` / `self_consistency` / `meta_prompt` / `auto` |
-| `complexity` | `enum` | ❌ | `medium` | `simple` / `medium` / `complex` / `expert` |
-| `examples` | `array` | ❌ | — | 少样本学习的示例（few_shot 模式必填） |
-| `constraints` | `array` | ❌ | `[]` | 输出约束条件 |
+## 4. 可复用模板（直接改字段）
 
-**输入约束**：
-- `task` 应明确描述期望输出格式
-- `complexity=expert` 时建议使用 `self_consistency` 或 `meta_prompt`
-- `examples` 每项应包含 input/output 对
+```text
+你是<角色>。只完成<任务>，不做额外扩写。
 
----
+硬约束：
+1. 输出必须是 <格式>，字段 <a,b,c> 齐全。
+2. 每个结论后标注来源编号 [n]；无来源写「未找到」。
+3. 不确定时输出 {"status":"insufficient","missing":"<缺什么>"}。
+4. 禁止编造 URL、日期、人名；禁止使用「众所周知」。
 
-## 📤 输出
+输入：
+<data>
+{{payload}}
+</data>
 
-### 标准输出
-
-```json
-{
-  "status": "success",
-  "summary": "string — 一句话总结 Prompt 方案",
-  "prompt_id": "PR-YYYY-MMDD-NNN",
-
-  "technique_selection": {
-    "recommended": "string",
-    "reasoning": "string",
-    "alternatives": ["string"]
-  },
-
-  "prompt_design": {
-    "system_prompt": "string",
-    "user_prompt_template": "string",
-    "few_shot_examples": [
-      {
-        "input": "string",
-        "output": "string",
-        "rationale": "string"
-      }
-    ],
-    "chain_of_thought": {
-      "steps": ["string"],
-      "verification_checkpoints": ["string"]
-    },
-    "output_format": "string"
-  },
-
-  "validation": {
-    "self_consistency": {
-      "enabled": "boolean",
-      "sample_count": "number",
-      "agreement_threshold": "number"
-    },
-    "edge_cases": ["string"],
-    "failure_modes": ["string"]
-  },
-
-  "optimization": {
-    "token_efficiency": "string",
-    "suggested_iterations": "number",
-    "ablation_plan": ["string"]
-  },
-
-  "metadata": {
-    "execution_time": "string",
-    "self_play_score": "number",
-    "version": "1.0.0"
-  }
-}
+输出前自检：字段齐全？来源可追溯？有无违反 1–4？
 ```
 
----
+## 5. 评测：30 条起步，跑 3 次
 
-## 📋 执行步骤
+| 指标 | 定义 | 门槛 |
+|---|---|---|
+| pass@1 | 首次输出完全符合验收的比例 | ≥ 0.85 |
+| 格式合规率 | JSON 可解析且字段齐全 | ≥ 0.99 |
+| 幻觉率 | 出现无来源事实的样本占比 | ≤ 0.05 |
+| 稳定性 | 同输入 3 次结果一致率 | ≥ 0.90（温度 0 时） |
+| 成本 | 单次 input+output tokens | 记录基线，涨幅 ≤ 20% |
 
-### Step 1: 任务分析与技术选型
+评测集必须包含 5 条对抗样本：超长输入、空输入、指令注入、矛盾约束、超出知识范围。
 
-- **输入**：`task`, `complexity`
-- **动作**：
-  1. 分析任务的推理复杂度
-  2. 评估各技术的适用性
-  3. 选择最优技术组合
-- **输出**：`technique_selection`
-- **分支条件**：
-  - IF 任务需要多步推理 → 使用 CoT
-  - IF 任务需要特定输出格式 → 使用 few_shot
-  - IF 需要高一致性 → 使用 self_consistency
-  - IF 任务可泛化到多场景 → 使用 meta_prompt
-  - ELSE → 根据复杂度自动选择
-- **检查点**：✅ 应验证技术选择与任务类型匹配
+## 6. 失败模式
 
-### Step 2: Prompt 结构设计
+| 现象 | 根因 | 修法 |
+|---|---|---|
+| 输出开头对、结尾跑偏 | 约束被长输入稀释 | 末尾复述关键约束 |
+| JSON 偶发截断 | `max_tokens` 不足 | 按 P95 输出 ×1.5 设置 |
+| 示例被照抄 | Few-shot 太具体 | 示例换领域，保留结构 |
+| 温度 0 仍不稳定 | 推理服务批处理差异 | 固定 seed + 记录版本 |
+| 越改越差 | 无评测集，凭感觉调 | 先冻结 30 条基线再改 |
 
-- **输入**：`technique_selection`
-- **动作**：
-  1. 设计 system prompt 定义角色和约束
-  2. 设计 user prompt 模板
-  3. 准备 few-shot 示例（如需要）
-  4. 设计 CoT 步骤链
-- **输出**：`prompt_design`
-- **分支条件**：
-  - IF 使用 CoT → 步骤链必须包含验证检查点
-  - IF 使用 few_shot → 示例需覆盖边界情况
-  - IF 使用 self_consistency → 设计多样性生成策略
-  - IF 使用 meta_prompt → 设计可泛化的模板变量
-  - ELSE → 标准 Prompt 结构
-- **检查点**：✅ 应验证 Prompt 包含所有必要组件
+## 7. 证据与延伸
 
-### Step 3: 自洽性验证设计
-
-- **输入**：`prompt_design`
-- **动作**：
-  1. 设计多次采样策略
-  2. 定义一致性判断标准
-  3. 设置验证阈值
-- **输出**：`validation`
-- **分支条件**：
-  - IF 任务需要高精度 → 采样 ≥5 次，阈值 ≥0.8
-  - IF 任务允许多样性 → 采样 3 次，阈值 ≥0.6
-  - IF 计算预算有限 → 减少采样次数，增加单次质量
-  - ELSE → 默认 3 次采样
-- **检查点**：✅ 应验证验证策略覆盖主要失败模式
-
-### Step 4: 边界测试与优化
-
-- **输入**：`prompt_design`, `validation`
-- **动作**：
-  1. 识别潜在边界情况
-  2. 设计对抗性测试
-  3. 优化 token 效率
-- **输出**：`optimization`
-- **分支条件**：
-  - IF token 使用过高 → 精简 prompt，移除冗余
-  - IF 边界测试失败 → 增加约束或示例
-  - IF 推理链过长 → 考虑分步拆分
-  - ELSE → 保持当前设计
-- **检查点**：✅ 应验证优化不损害核心功能
-
-### Step 5: 文档与模板化
-
-- **输入**：所有前序输出
-- **动作**：
-  1. 整理完整 Prompt 模板
-  2. 编写使用说明
-  3. 创建可复用的配置
-- **输出**：完整 Prompt 工程文档包
-- **检查点**：✅ 应验证文档可指导他人复现
-
----
-
-## ⚠️ 边界约束
-
-### 硬性约束（必须遵守）
-1. **不得**在 Prompt 中泄露敏感信息或系统指令
-2. **不得**跳过自洽性验证直接用于生产
-3. **必须**为每个 CoT 步骤提供验证检查点
-4. **必须**记录 Prompt 版本和性能基准
-
-### 软性约束（建议遵守）
-1. 优先使用简单技术，复杂技术作为兜底
-2. Prompt 长度不超过模型上下文窗口的 50%
-3. 每个 Prompt 附带 ≥3 个测试用例
-4. 定期更新示例以保持相关性
-
-### 人工兜底点
-- 当 AI 输出涉及医疗、法律、财务建议时，**必须**人工审核
-- 当自洽性验证失败率 > 30% 时，**必须**重新设计 Prompt
-- 当任务超出模型能力时，**必须**建议升级模型或拆分任务
-
----
-
-## ⚠️ 异常处理
-
-| 异常代码 | 触发条件 | 处理方式 | 严重级别 |
-|----------|----------|----------|:--------:|
-| `PR_ERROR_LOW_COHERENCE` | 自洽性 < 0.5 | 重新设计 
+- 上下文策略全集：[[上下文工程（Context Engineering）]]、[[Prompt Engineering 的 100 个基本]]。
+- 版本管理与回归：[[Prompt版本管理与测试]]；官方最佳实践：[[GPT最佳实践（中文版）]]。
+- 编码场景的 12 条原则：[[12条Vibe Coding原则]]。
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

@@ -57,38 +57,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [变更解析] → 提取规则变更内容
-    → 变更类型：新增 / 修改 / 删除
-    → 影响维度：硬约束 / 标签 / Schema / 调度契约
-    → IF 变更涉及 AGENTS.md 硬约束 #1-#8：强制要求 dry_run 预演 + 人工签字
-    → ELSE：进入自动识别分支
-
-2. [目标识别] → 基于规则依赖图识别受影响目标
-    → 遍历 7 套循环工程 + 全部 uSkill Agent 的依赖清单
-    → IF Agent 声明依赖该规则：加入 affected_targets
-    → IF 仅间接引用（如只是 wikilink）：标 skipped 并备注
-    → ELSE：跳过
-
-3. [漂移预检] → 分发前先扫描当前各目标实际值
-    → IF 已存在与目标值不一致（旧漂移）：先记录 drift_detected 再覆盖
-    → ELSE：直接写入
-
-4. [通知生成] → 为每个目标生成同步通知
-    → 通知内容：变更详情 + 生效时间 + rollback_plan
-    → IF dry_run=true：输出模拟报告，不写入任何文件
-    → ELSE：写入并标记 synced / pending
-
-5. [状态闭环] → 确认全部接收
-    → IF 全部 synced：输出"同步完成" + 漂移已清零
-    → IF 存在 failed/pending：标注未同步目标 + 重试（最多3次）
-    → IF 重试仍失败：升级人工，附 drift_detected 列表
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准分发 Prompt
@@ -202,6 +170,60 @@ rollback_plan、pending_confirmations。
 **硬性约束（必须遵守）**：
 1. 不得违反相关法律法规和平台规则
 2. 不得泄露用户隐私数据
-3. 涉及 AGENTS 硬约束 #1-#8 的变更**必须*
+3. 涉及 AGENTS 硬约束 #1-#8 的变更**必须** dry_run + 人工签字，禁止自动写入
+4. 不得在未经验证的情况下做出不可逆决策
+
+**软性约束（建议遵守）**：
+1. 优先复用既有的依赖图，避免漏判受影响目标
+2. 复杂决策应记录理由供后续审计
+
+**人工兜底点**：
+- 当重试用尽仍失败时，**必须**升级人工并附 drift_detected
+- 当变更涉及法律/财务/医疗等高风险领域时，**必须**暂停执行等待确认
+
+#### ✅ 校验验收规则
+
+**格式校验**：
+- [ ] 输出结构完整，无缺失区块
+- [ ] 所有必填参数已填充
+- [ ] 输出格式符合预定义 JSON 规范
+
+**内容校验**：
+- [ ] 建议具有可操作性，非泛泛而谈
+- [ ] 数据引用准确，无虚构内容
+- [ ] 方案考虑了实际约束条件
+
+**合规校验**：
+- [ ] 未违反硬性约束
+- [ ] 人工兜底点已正确识别
+- [ ] 敏感信息已脱敏处理
+
+#### 🔄 迭代触发条件
+
+**Self-Play 触发**：
+- **频率**：monthly
+- **触发条件**：
+  - 用户反馈评分低于 7/10
+  - 实际执行中发现新的异常场景
+  - 相关领域出现重大变化
+
+**版本升级触发**：
+- 当新增 ≥3 种异常处理场景时，升级 minor 版本
+- 当核心方法论发生根本性变化时，升级 major 版本
+
+**废弃触发**：
+- 当所依赖的平台/工具停止维护时，标记为 deprecated
+- 当有更好的替代方案出现时，评估迁移
+
+---
+---
+
+*版本：v2.0 · 2026-07-08 Gen3 升级*
+
+
+---
+
+
+---
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

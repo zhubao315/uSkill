@@ -187,52 +187,20 @@ description: |
 
 ---
 
-## 📖 Context Read `[v3新增]`
+## 🔄 IF/THEN 决策分支
 
-> 来源：taste-skill 的 Brief Inference + Design Read
+- IF 执行预算耗尽（token/时间）→ THEN 强制升级给人类，不伪装成功
+- IF 输入数据质量不足以支撑决策 → THEN 转交人工判断，输出不确定性说明
+- IF 检测到循环依赖（A 等 B，B 等 A）→ THEN 打破循环，选择一方先执行
+- ELSE（所有检查通过）→ THEN 输出结果 + 验证证据
 
-在执行前，先输出一行判断：
 
-> "Reading this as: [摄影场景] for [拍摄者水平], with [创作优先级], leaning toward [器材/环境约束]."
+## 🧪 Self-Play 测试用例
 
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
-
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
-
----
-
-## 🚫 Anti-Rationalization Table `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的核心创新
-
-| Agent 常见借口 | 反驳 |
-|--------------|------|
-| ""直接给一组参数就行了"" | "不知道用户场景就给参数，是赌博不是指导" |
-| ""ISO 高一点没关系"" | "后期降噪损失细节，能前期解决就别留后期" |
-| ""先拍一张试试看"" | "曝光三角的价值在于拍前就知道结果" |
-| ""这个场景太简单了"" | "越简单越容易犯低级错误" |
-| ""用户没问安全快门"" | "安全快门是糊片第一道防线，必须主动检查" |
-
----
-
-## 🛡️ Three-Tier Boundaries `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的边界系统
-
-### ✅ Always do（自动执行）
-- 执行核心功能（见原技能流程）
-- 输出结构化结果
-- 检查常见错误
-
-### ⚠️ Ask first（先问再做）
-- 用户意图不明确时
-- 操作不可逆时
-- 涉及外部系统时
-
-### 🚫 Never do（绝对禁止）
+| # | 场景 | 输入 | 预期输出 | 验证点 |
+|---|------|------|----------|--------|
+| 2 | 预算耗尽 | 超时/token 用尽 | 强制升级信号 | 不伪装成功 |
+| 4 | 循环依赖 | A等B且B等A | 打破循环方案 | 选择合理 |
+| 5 | 边界输入 | 极端/异常输入 | 降级处理 | 不崩溃 |
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

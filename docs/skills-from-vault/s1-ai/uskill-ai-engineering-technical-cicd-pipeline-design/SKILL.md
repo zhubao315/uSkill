@@ -11,165 +11,93 @@ metadata:
 
 # technical cicd pipeline design
 
-# CI/CD Pipeline Design
+> 边界：本卡管「提交到上线的流水线设计」，不管基础设施即代码（IaC）细节，也不管发布后的业务监控告警配置。
 
-> **角色**: DevOps工程师 | **核心工具**: AI大模型, GitHub Actions, GitLab CI | **效率目标**: 自动化构建、测试、部署全流程，将发布周期从天级缩短到小时级
+## 1. 流水线时间预算（从 push 到可发布）
 
-## 🎯 目标
+| 阶段 | 目标耗时 | 超时即失败 |
+|---|---|---|
+| Lint + 类型检查 | ≤ 30 s | 2 min |
+| 单元测试（分片 4 路） | ≤ 2 min | 5 min |
+| 构建镜像（层缓存命中） | ≤ 3 min | 10 min |
+| 集成测试（容器化依赖） | ≤ 5 min | 15 min |
+| E2E（仅主路径 20 条） | ≤ 10 min | 20 min |
+| 部署到 staging | ≤ 3 min | 10 min |
 
-设计**高效的CI/CD流水线**，实现代码提交到生产部署的全自动化，包含代码检查、自动化测试、安全扫描、构建打包、多环境部署和回滚机制。
+总计目标 < 15 分钟；超过 20 分钟，开发者会绕开流水线。
 
-**适用场景**:
-1. **新建CI/CD流水线** — 为新项目从零搭建自动化流水线
-2. **优化现有流水线** — 改善构建速度、可靠性、安全性
-3. **多环境部署管理** — 设计dev/staging/production多环境发布流程
+## 2. 四道门禁（缺一不可）
 
-## 📥 输入
+1. **静态门**：lint + 类型 + 密钥扫描（gitleaks）；有 HIGH 级密钥直接失败。
+2. **测试门**：单测覆盖率不低于基线（只许升不许降）；新增代码覆盖率 ≥ 70%。
+3. **镜像门**：Trivy 扫描无 CRITICAL；有 HIGH 需登记豁免与到期日。
+4. **发布门**：staging 冒烟通过 + 变更审批（生产环境需 1 人 approve）。
 
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `project_info` | object | ✅ | 项目信息：`{language, framework, build_tool, repo_platform}` |
-| `deployment_target` | object | ✅ | 部署目标：`{platform, environment, containerized}` |
-| `team_workflow` | object | ✅ | 团队工作流：`{branching_model, review_required, release_frequency}` |
-| `quality_gates` | array | ❌ | 质量门禁：`{type, threshold}` 列表 |
-| `security_requirements` | array | ❌ | 安全扫描需求 |
-| `notification_config` | object | ❌ | 通知配置：`{channels, events}` |
+## 3. GitHub Actions 骨架（可直接改）
 
-## 📤 输出
-
-```json
-{
-  "pipeline_design": {
-    "stages": [
-      {
-        "name": "string — 阶段名称",
-        "jobs": [
-          {
-            "name": "string",
-            "trigger": "string — 触发条件",
-            "steps": ["string — 执行步骤"],
-            "artifacts": ["string — 产出物"],
-            "estimated_duration": "string"
-          }
-        ],
-        "parallel": "boolean — 是否并行执行"
-      }
-    ],
-    "total_estimated_duration": "string"
-  },
-  "workflow_triggers": {
-    "on_push": {"branches": ["string"], "actions": ["string"]},
-    "on_pr": {"target_branches": ["string"], "actions": ["string"]},
-    "on_schedule": {"cron": "string", "actions": ["string"]},
-    "on_manual": {"parameters": ["string"]}
-  },
-  "environment_strategy": {
-    "environments": [
-      {
-        "name": "string",
-        "deployment_trigger": "string",
-        "approval_required": "boolean",
-        "rollback_strategy": "string"
-      }
-    ]
-  },
-  "quality_gates": [
-    {"gate": "string", "threshold": "string", "blocking": "boolean"}
-  ],
-  "config_templates": {
-    "github_actions": "string — GitHub Actions workflow YAML",
-    "gitlab_ci": "string — .gitlab-ci.yml"
-  },
-  "best_practices": ["string — 针对项目的最佳实践建议"]
-}
+```yaml
+name: ci
+on: { pull_request: {}, push: { branches: [main] } }
+concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy: { matrix: { shard: [1,2,3,4] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm test -- --shard=${{ matrix.shard }}/4
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/build-push-action@v6
+        with: { push: true, tags: "app:${{ github.sha }}", cache-from: type=gha, cache-to: type=gha,mode=max }
 ```
 
-## 📋 执行步骤
+要点：`concurrency` 取消旧跑；测试分片 4 路；镜像用 commit sha 打 tag，禁止 `latest` 上生产。
 
-### 阶段一：流水线需求分析
+## 4. 发布策略与回滚
 
-1. **代码质量门禁定义** — 确定必须通过的质量检查：
-   - 代码风格检查（ESLint/Prettier/Black）
-   - 静态代码分析（SonarQube）
-   - 单元测试覆盖率阈值（≥80%）
-   - 安全漏洞扫描（Dependabot/Snyk）
-2. **构建策略确定** — 增量构建 vs 全量构建、构建缓存策略
-3. **部署策略确定** — 蓝绿部署/金丝雀发布/滚动更新
-4. **环境管理策略** — 定义dev/staging/production环境及其晋升规则
+- 金丝雀：5% 流量 10 分钟 → 25% 10 分钟 → 100%；每档看错误率、P99、业务指标。
+- 自动回滚条件：5xx > 1%、P99 翻倍、核心转化下降 > 10%，任一触发即回滚。
+- 蓝绿：切流前先跑 20 条冒烟；回滚 = 切回旧环境，目标 < 2 分钟。
+- 数据库变更与代码分离：先加列（兼容）→ 发布代码 → 再删旧列，禁止同版本破坏性变更。
 
-### 阶段二：流水线阶段设计
+## 5. DORA 四项与目标
 
-5. **Stage 1: 代码检查 (Lint & Format)**
-   - 代码风格自动检查和修复提示
-   - Commit message格式检查
-   - 预计耗时：< 2分钟
-6. **Stage 2: 构建与单元测试 (Build & Test)**
-   - 依赖安装（利用缓存加速）
-   - 编译构建
-   - 单元测试执行（并行分片加速）
-   - 覆盖率报告生成
-   - 预计耗时：5-10分钟
-7. **Stage 3: 集成测试 (Integration Test)**
-   - 数据库/中间件容器化启动（Testcontainers）
-   - API集成测试
-   - 预计耗时：5-15分钟
-8. **Stage 4: 安全扫描 (Security Scan)**
-   - 依赖漏洞扫描
-   - 容器镜像扫描
-   - SAST静态安全分析
-   - 预计耗时：3-5分钟
-9. **Stage 5: 构建制品 (Build Artifacts)**
-   - Docker镜像构建与推送
-   - 版本号自动标记（Git tag/SHA）
-   - 预计耗时：2-5分钟
-10. **Stage 6: 部署 (Deploy)**
-    - 自动部署到dev环境
-    - Staging环境部署（可选需审批）
-    - Production环境部署（需审批+自动回滚配置）
-    - 部署后冒烟测试
+| 指标 | 定义 | 团队目标 |
+|---|---|---|
+| 部署频率 | 日均生产发布次数 | ≥ 1 次/天 |
+| 变更前置时间 | commit 到生产 | < 1 天 |
+| 变更失败率 | 导致回滚/热修的比例 | < 15% |
+| 恢复时长 MTTR | 故障到恢复 | < 1 小时 |
 
-### 阶段三：高级特性设计
+连续两周不达标，先查测试稳定性与发布审批环节，不要先加人。
 
-11. **缓存优化** — 依赖缓存、构建缓存、Docker层缓存
-12. **矩阵构建** — 多语言版本/多操作系统并行测试
-13. **环境变量管理** — Secrets管理（Vault/GitHub Secrets）
-14. **通知集成** — 构建结果推送（Slack/钉钉/邮件）
-15. **制品管理** — 版本化存储、保留策略
+## 6. 失败模式
 
-### 阶段四：可靠性与可观测性
+| 现象 | 根因 | 修法 |
+|---|---|---|
+| 流水线 40 分钟 | E2E 全量跑 | 只跑主路径 20 条，其余夜间跑 |
+| 同一测试反复挂 | 时序/共享状态 | 隔离数据 + 重试 1 次 + 隔离区 |
+| 回滚后仍报错 | 数据库已做破坏性变更 | 变更与代码解耦，先兼容后删除 |
+| 镜像 2 GB | 单阶段构建 + 未清缓存 | 多阶段 + distroless + `.dockerignore` |
+| 生产配置漂移 | 手工改环境变量 | 配置即代码，变更走流水线 |
 
-16. **失败重试机制** — 网络抖动等临时失败的自动重试
-17. **流水线监控** — 构建时长趋势、成功率、队列等待时间
-18. **回滚机制** — 一键回滚到上一个成功版本
-19. **审计日志** — 记录谁在何时触发了什么部署
+## 7. 验收信号
 
-## ✅ 检查清单
+- 从空仓库到首次部署 ≤ 30 分钟（模板化）。
+- 主干始终可发布：main 分支红灯时间占比 < 5%。
+- 回滚演练每季度 1 次，实际耗时 < 5 分钟。
 
-- [ ] 代码提交是否自动触发流水线
-- [ ] 单元测试覆盖率是否达到设定阈值
-- [ ] 安全扫描是否集成到流水线
-- [ ] 构建缓存是否已优化（构建时间 < 15分钟）
-- [ ] 生产部署是否有审批门禁
-- [ ] 是否支持一键回滚
-- [ ] Secrets是否通过安全方式管理（不硬编码）
-- [ ] 构建失败是否及时通知相关人员
-- [ ] 是否有完整的构建审计日志
+## 8. 证据与延伸
 
-## ⚠️ 常见陷阱
-
-| 陷阱 | 说明 | 规避方法 |
-|------|------|---------|
-| 流水线过慢 | 构建时间超过30分钟，开发者不愿等待 | 并行化、缓存优化、测试分片 |
-| 测试不稳定 | Flaky test导致误报，开发者忽略失败 | 立即修复或删除不稳定测试 |
-| 缺少回滚机制 | 部署失败无法快速恢复 | 每次部署保留前一版本镜像，支持一键回滚 |
-| Secrets泄露 | 密钥硬编码或日志打印 | 使用Secrets管理，扫描敏感信息 |
-| 分支策略混乱 | 没有清晰的分支和发布策略 | 明确Git Flow或Trunk-Based策略 |
-| 忽略构建安全 | 依赖漏洞不扫描 | 集成依赖扫描和容器镜像扫描 |
-
-## 🔗 关联
-
-- **相关技能**: 微服务拆分决策, 缓存架构设计, 消息队列选型
-- **推荐工具**: GitHub Actions, GitLab CI, ArgoCD, Tekton
-- **经典著作**: 《A
+- 发布模式对照：[[灰度发布与蓝绿部署]]。
+- 平台工程与流水线组织：[[DevOps与平台工程]]。
+- 容器构建细节：Docker-镜像打包操作手册（项目沙箱文档）、[[uSkill-ai-engineering-technical-container-deployment]]。
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

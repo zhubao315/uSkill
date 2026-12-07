@@ -52,47 +52,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [日志解析] → 解析 execution_logs
-   → 提取：agent、status、duration_ms、error
-   → 判断条件：日志格式异常？
-     → 是：跳过该条并标注"格式异常"
-     → 否：进入统计
-
-2. [统计计算] → 成功率 / 合规率 / Mesh覆盖率
-   → 成功率 = 成功数/总数×100%
-   → 合规率 = 合规数/总数×100%
-   → 判断条件：成功率 < 80%？
-     → 是：标注"执行异常"
-     → 否：正常
-
-3. [异常检测] → 识别模式
-   → 连续失败：同 Agent 连续3次失败 → 🔴 P0
-   → 超时：单次 > 阈值(如30s) → 🟡 P1
-   → 合规违规：违反规则 → 🔴 P0
-   → 判断条件：检测到 P0？
-     → 是：立即生成预警 + 通知循环官
-     → 否：进入分级
-
-4. [分类评级] → P0/P1/P2
-   → P0：连续失败、数据泄露、严重合规违规
-   → P1：单次失败、性能降>20%
-   → P2：偶发波动
-   → THEN 输出分级报告
-
-5. [建议生成] → 按异常类型给自愈建议
-   → 连续失败 → 检查 Agent 配置/依赖/Mesh 连通
-   → 超时 → 检查网络/模型响应
-   → 合规违规 → 更新规则 + 重训
-   → 判断条件：同类型异常周增 ≥3？
-     → 是：升级 minor 版本规则
-     → 否：常规建议
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准监控 Prompt
@@ -240,6 +199,20 @@ description: |
 - **频率**：monthly
 - **触发条件**：用户评分<7/10、发现新异常场景、Mesh 拓扑变更
 
+**版本升级触发**：
+- 新增 ≥3 种异常 → minor
+- 监控模型根本变化 → major
 
+---
+
+---
+
+*版本：v2.0 · 2026-07-08 升级（基于 循环工程统一调度入口 + Exec Monitor）*
+
+
+---
+
+
+---
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

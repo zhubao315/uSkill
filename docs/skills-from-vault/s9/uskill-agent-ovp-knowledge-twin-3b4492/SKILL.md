@@ -206,30 +206,29 @@ metadata:
 
 ---
 
-## 📖 Context Read `[v3新增]`
+## 📥 输入 Schema
 
-> 来源：taste-skill 的 Brief Inference + Design Read
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|:----:|------|
+| input_data | string | ✅ | 核心输入数据 |
+| context | string | ❌ | 上下文信息 |
 
-在执行前，先输出一行判断：
+## 📤 输出 Schema
 
-> "Reading this as: [投资决策类型] for [投资者风格], with [风险偏好], leaning toward [分析框架/数据源]."
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| result | string | 分析/执行结果 |
+| confidence | number | 置信度（0-1） |
 
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
 
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
+## 🔄 IF/THEN 决策分支
 
----
+- IF 输入数据质量不足以支撑自动化决策 → THEN 转交人工判断，输出不确定性说明
+- IF 执行过程中遇到未预期的异常 → THEN 记录异常 + 降级处理 + 升级给人类
+- IF 输出结果置信度 < 0.6 → THEN 标记低置信度 + 要求人工验证
+- ELSE（所有检查通过）→ THEN 输出结果 + 验证证据
 
-## 🚫 Anti-Rationalization Table `[v3新增]`
 
-> 来源：addyosmani/agent-skills 的核心创新
 
-| Agent 常见借口 | 反驳 |
-|--------------|------|
-| ""这次不一样"" | 
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

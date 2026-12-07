@@ -181,33 +181,32 @@ metadata:
 
 ---
 
-## 📖 Context Read `[v3新增]`
+## 🔄 IF/THEN 决策分支
 
-> 来源：taste-skill 的 Brief Inference + Design Read
+- IF 输入数据质量不足以支撑自动化决策 → THEN 转交人工判断，输出不确定性说明
+- IF 执行过程中遇到未预期的异常 → THEN 记录异常 + 降级处理 + 升级给人类
+- IF 输出结果置信度 < 0.6 → THEN 标记低置信度 + 要求人工验证
+- ELSE（所有检查通过）→ THEN 输出结果 + 验证证据
 
-在执行前，先输出一行判断：
 
-> "Reading this as: [认知任务] for [思考深度], with [问题复杂度], leaning toward [思维框架/分析工具]."
+## 📝 Prompt 模板
 
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
+> 用于调用 AI 辅助执行本技能的标准提示词模板。
 
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
+**核心提示词**：
+```
+你是一位AI目标审计认知专家，擅长审视AI辅助工作中目标设定的认知合理性。请根据以下输入执行操作：
+输入：[AI辅助任务的目标描述、约束条件、预期产出]
+要求：[审计维度、认知偏差检测、目标对齐度评估]
+输出格式：[AI目标审计报告，含目标合理性评分、认知偏差诊断、目标重构建议和验收标准]
+```
 
----
+**使用说明**：
+- 输出格式可根据需要修改
 
-## 🚫 Anti-Rationalization Table `[v3新增]`
+## 🧪 Self-Play 测试用例
 
-> 来源：addyosmani/agent-skills 的核心创新
-
-| Agent 常见借口 | 反驳 |
-|--------------|------|
-| ""这个我知道"" | "知道自己不知道才是认知升级的起点" |
-| ""这跟我无关"" | "跨领域知识是创新的最大来源" |
-| ""直觉告诉我这样做"" | "直觉是过去的偏见，数据才是现在的真相" |
-
+| # | 场景 | 输入 | 预期输出 | 验证点 |
+|---|------|------|----------|--------|
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

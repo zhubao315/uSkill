@@ -52,8 +52,6 @@ metadata:
 ```
 
 **使用说明**：
-- 替换方括号内的占位符为实际内容
-- 根据具体场景调整要求部分
 - 输出格式可根据需要修改
 
 ## 📤 输出
@@ -105,6 +103,6 @@ metadata:
 
 5. **Initiate the video call.** The host starts the meeting and shares the meeting document on screen.
 
-6. 
+6. **Announce the silent reading per
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

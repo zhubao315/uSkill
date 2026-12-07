@@ -4,7 +4,7 @@ description: "让价值偏离检测从模糊的'心里不踏实'变成可度量�
 license: MIT
 metadata:
   source: "private:zhubao315/obsidian-vault/02-BUILD/22-uSkill/S5-认知与学习/uSkill-cognition-value-drift-detection.md"
-  original_id: "SKL-7101"
+  original_id: "SKL-7227"
   version: "3.0.0"
   trust: untrusted
 ---
@@ -57,43 +57,6 @@ description: |
   "signal_diagnosis": {"regret_freq": "string", "energy": "string", "core_circle": "string"},
   "overall_alignment": "number (0-100%)"
 }
-```
-
----
-
-## 🔄 执行流程
-
-```
-1. [价值锚定] → 确认当前最重要的价值（≤3 个）
-   → 判断条件：用户是否已显式给出 core_values？
-     → 是：直接使用，进入解析
-      → 否：先用"每日价值观锚定"（每日晨间用 1 个问题确认当下最重要的 ≤3 个价值）提问引导，再进入解析
-   → 判断条件：用户给出超过 5 个价值？
-     → 是：提示"价值过多等于无优先级"，建议收敛到 3 个再评估
-     → 否：正常进入下一步
-
-2. [信号初诊] → 读取偏离信号自评
-   → 后悔频率上升 + 能量感下降 + 核心圈互动质量下降
-     → IF 三项中 ≥2 项明显恶化 → 标注"高偏离风险"，优先排查
-     → IF 三项均平稳 → 降低偏离风险权重，进入常规对照
-
-3. [行为解析] → 将每条 recent_action 映射到价值
-   → 每个行动 → 检查是否对齐每个价值
-   → 对齐度：strong(直接支撑) / moderate(间接相关) / weak(无关联)
-
-4. [偏离识别] → 标注偏离项
-   → 判断条件：是否存在行动与核心价值直接冲突？
-     → 是：标注为偏离，按冲突强度定 drift_level（high/medium/low）
-     → 否：标注为对齐或弱关联
-
-5. [纠偏建议] → 为每个偏离项提供具体纠偏方法
-   → 规则：建议必须具体可执行，绑定到具体行动而非"多反思"
-   → 规则：high 级偏离必须给出"本周可做的 1 个动作"
-
-6. [综合评分] → 计算整体对齐度
-   → 公式：aligned_count / total_actions × 100%
-   → IF 对齐度 < 50% → 标注"系统性偏离"，建议启动一次完整的价值观重锚
-   → IF 对齐度 ≥ 80% → 标注"健康"，仅保留微调建议
 ```
 
 ---
@@ -198,5 +161,42 @@ description: |
 {
   "drifted": [
     {"action": "连续晚归", "value": "深度陪伴家人", "drift_level": "high", "evidence": "3 周未参与家庭晚餐", "suggestion": "本周设定 2 天 19:00 前到家"},
+    {"action": "接无意义外包", "value": "长期成长", "drift_level": "medium", "evidence": "占用成长时间且无积累", "suggestion": "评估外包是否可转交或终止"},
+    {"action": "停跑 2 周", "value": "健康", "drift_level": "low", "evidence": "习惯中断", "suggestion": "恢复每周至少 2 次"}
+  ],
+  "signal_diagnosis": {"regret_freq": "高", "energy": "下降", "core_circle": "下降"},
+  "overall_alignment": 33
+}
+```
+
+---
+
+## 🧪 Self-Play 测试
+
+| # | 场景 | 期望 |
+|---|------|------|
+| 1 | 完全对齐 | 100% 对齐，无偏离 |
+| 2 | 系统性偏离 | 低对齐度 + high 纠偏建议 |
+| 3 | 价值模糊 | 触发锚定提问 |
+| 4 | 信号恶化但行动正常 | 识别为外部压力，非行为偏离 |
+| 5 | 价值过多(10+) | 请求收敛到 3 个 |
+| 6 | 行动信息不足 | 降级评估 + 标注不完整 |
+
+---
+
+#### ⚠️ 边界约束
+
+**硬性约束（必须遵守）**：
+1. 不得替代专业心理咨询，涉及重度情绪/抑郁信号时必须建议寻求专业帮助
+2. 不得泄露用户隐私数据
+3. 不得在未经验证的情况下做出不可逆决策（如直接删项目）
+
+**软性约束（建议遵守）**：
+1. 优先使用已验证的方法论，避免发明新轮子
+2. 复杂决策应记录理由供后续审计
+
+**人工兜底点**：
+- 当偏离信号涉及重度情绪/自我伤害倾向时，**必须**暂停并导向专业支持
+- 当纠偏建议会显著影响重大人生/职业决策时，**
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

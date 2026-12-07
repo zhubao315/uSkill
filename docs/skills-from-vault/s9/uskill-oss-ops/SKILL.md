@@ -47,35 +47,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [Issue巡检] → 分类新Issue
-   → bug：功能异常、崩溃、数据错误
-   → feature：功能请求、增强建议
-   → question：使用咨询、配置问题
-   → 判断条件：是否涉及安全漏洞？
-     → 是：立即标注P0
-     → 否：按类型分类
-
-2. [PR审查] → 检查PR是否符合规范
-   → 代码规范：命名、格式、注释
-   → 测试覆盖：是否有对应测试
-   → 文档更新：是否更新了README/CHANGELOG
-   → 判断条件：是否通过所有检查？
-     → 是：建议approve
-     → 否：建议request_changes
-
-3. [Release管理] → 更新Release计划
-   → 版本号：语义化版本（major.minor.patch）
-   → Changelog：汇总本次变更
-   → 发布检查清单
-
-4. [输出报告] → Issue状态 + PR状态 + 需人工处理
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准运维 Prompt
@@ -235,32 +206,5 @@ description: |
 
 
 ---
-
-## 📖 Context Read `[v3新增]`
-
-> 来源：taste-skill 的 Brief Inference + Design Read
-
-在执行前，先输出一行判断：
-
-> "Reading this as: [健康任务] for [身体状况], with [生活方式], leaning toward [干预方案]."
-
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
-
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
-
----
-
-## 🚫 Anti-Rationalization Table `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的核心创新
-
-| Agent 常见借口 | 反驳 |
-|--------------|------|
-| ""偶尔熬夜没关系"" | "偶尔=经常的开始" |
-| ""年轻扛得住"" 
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

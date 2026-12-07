@@ -56,41 +56,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [链接扫描] → 提取修改文档中的所有 wikilink
-   → 匹配模式：`[[笔记名]]` 或 `[[笔记名|显示文本]]`
-   → 提取所有链接目标
-
-2. [有效性检查] → 检查链接目标是否存在
-   → 判断条件：链接目标文件是否存在？
-     → 是：标记为有效
-     → 否：标记为断链，进入 broken_links
-
-3. [格式检查] → 校验 wikilink 是否合规
-   → 判断条件：是否使用了路径格式 `[[笔记名]]`？
-     → 是：标注为格式违规，建议改为简单格式
-     → 否：通过
-
-4. [影响分析] → 识别受影响的关联文档
-   → 反向扫描：哪些文档链接到了修改的文档？
-   → 判断条件：修改是否影响链接的语义？
-     → 是：标注为"需同步"，列出下游文档
-     → 否：标注为"无需同步"
-
-5. [同步建议] → 生成具体同步操作
-   → 断链：建议修复（建目标文档）或删除引用
-   → 语义变化：建议更新引用内容
-   → 新增链接：建议创建目标文档骨架
-   → IF 关联文档列表缺失 → 自动扫描全库反向链接
-
-6. [输出报告] → 影响分析 + 断链列表 + 待同步项
-   → IF 无任何关联/断链 → 输出"无影响"，仍可给出格式检查结论
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准同步 Prompt
@@ -252,13 +217,5 @@ description: |
 
 
 ---
-
-## 📖 Context Read `[v3新增]`
-
-> 来源：taste-skill 的 Brief Inference + Design Read
-
-在执行前，先输出一行判断：
-
-> "Reading this
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

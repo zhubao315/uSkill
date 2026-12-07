@@ -46,33 +46,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [价值解析] → 提取核心价值的可衡量指标
-   → "用户至上" → 指标：NPS评分、用户留存率、投诉响应时间
-   → "长期主义" → 指标：3年以上项目占比、研发投入比
-   → "创新" → 指标：新产品收入占比、实验项目数
-
-2. [行动对比] → 逐项对比行动 vs 价值
-   → 每个行动 → 检查是否对齐每个价值
-   → 对齐度：strong(直接支撑) / moderate(间接相关) / weak(无关联)
-
-3. [偏离识别] → 标注偏离项
-   → 判断条件：是否存在行动与核心价值冲突？
-     → 是：标注为偏离（high/medium/low）
-     → 否：标注为对齐
-
-4. [纠偏建议] → 为每个偏离项提供具体纠偏方法
-   → 规则：建议必须具体可执行
-   → 规则：建议应绑定到具体行动
-
-5. [综合评分] → 计算整体对齐度
-   → 公式：aligned_count / total_actions × 100%
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准检测 Prompt
@@ -233,47 +206,5 @@ description: |
 
 
 ---
-
-## 📖 Context Read `[v3新增]`
-
-> 来源：taste-skill 的 Brief Inference + Design Read
-
-在执行前，先输出一行判断：
-
-> "Reading this as: [商业任务] for [业务阶段], with [资源约束], leaning toward [策略框架/执行路径]."
-
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
-
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
-
----
-
-## 🚫 Anti-Rationalization Table `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的核心创新
-
-| Agent 常见借口 | 反驳 |
-|--------------|------|
-| ""先做再说"" | "方向错了，执行力越强死得越快" |
-| ""用户说想要这个"" | "用户说的是解决方案，不是需求本身" |
-| ""竞品都在做"" | "竞品犯错不意味着你也应该犯" |
-| ""这个市场很大"" | "大市场≠你能切到的市场" |
-
----
-
-## 🛡️ Three-Tier Boundaries `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的边界系统
-
-### ✅ Always do（自动执行）
-- 执行核心功能（见原技能流程）
-- 输出结构化结果
-- 检查常见错误
-
-### ⚠️ Ask f
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

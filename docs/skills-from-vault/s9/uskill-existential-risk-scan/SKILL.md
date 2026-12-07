@@ -47,42 +47,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [风险扫描] → 识别系统各层面风险
-   → 技术风险：数据丢失、系统崩溃、安全漏洞
-   → 运营风险：关键人员离开、资金链断裂
-   → 市场风险：竞品颠覆、政策变化
-   → 外部风险：自然灾害、法律诉讼
-   → IF 系统涉及外部API → 检查API依赖风险
-   → IF 系统涉及用户数据 → 检查隐私合规风险
-
-2. [概率评估] → 评估每个风险的发生概率
-   → 极低：<1%/年
-   → 低：1-5%/年
-   → 中：5-20%/年
-   → 高：>20%/年
-
-3. [影响评估] → 评估每个风险的影响程度
-   → 可忽略：轻微不便
-   → 中等：需要额外资源
-   → 严重：核心功能受损
-   → 致命：系统无法运行
-   → IF 影响=致命 → 强制生成应急预案
-
-4. [应急预案] → 为高影响风险生成应急预案
-   → 预防措施：降低发生概率
-   → 检测机制：早期预警信号
-   → 应急响应：发生后的处理步骤
-   → 恢复计划：恢复正常运营的步骤
-   → THEN 输出：预防+检测+响应+恢复 四步方案
-
-5. [输出报告] → 风险清单 + 最坏情景 + 防御措施 + 预警信号
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准扫描 Prompt
@@ -250,32 +214,5 @@ description: |
 
 
 ---
-
-## 📖 Context Read `[v3新增]`
-
-> 来源：taste-skill 的 Brief Inference + Design Read
-
-在执行前，先输出一行判断：
-
-> "Reading this as: [任务类型] for [用户水平], with [约束条件], leaning toward [方法/工具]."
-
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
-
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
-
----
-
-## 🚫 Anti-Rationalization Table `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的核心创新
-
-| Agent 常见借口 | 反驳 |
-|--------------|------|
-| ""这个我知道"" | "知道自己不知道才是认知升级的起点" |
-| ""这跟我无关"" 
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

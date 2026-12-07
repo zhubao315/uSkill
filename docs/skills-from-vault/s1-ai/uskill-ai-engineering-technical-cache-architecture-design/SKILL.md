@@ -11,154 +11,89 @@ metadata:
 
 # technical cache architecture design
 
-# Cache Architecture Design
+> 边界：本卡管「应用层缓存」的读写模式与三大故障，不管 CDN/浏览器缓存配置，也不管数据库自身的 buffer pool 调优。
 
-> **角色**: 后端架构师 | **核心工具**: AI大模型, Redis, 本地缓存库 | **效率目标**: 系统化多级缓存设计，平衡性能与一致性
+## 1. 先定模式，再写代码
 
-## 🎯 目标
+| 模式 | 读路径 | 写路径 | 适用 | 风险 |
+|---|---|---|---|---|
+| Cache-Aside | 读缓存→未命中查库回填 | 更新库→删缓存 | 绝大多数业务 | 首次读击穿 |
+| Read-Through | 缓存层代查库 | — | 缓存客户端统一封装 | 实现复杂 |
+| Write-Through | 读缓存 | 写缓存+写库同事务 | 写少读多、强一致 | 写延迟高 |
+| Write-Behind | 读缓存 | 写缓存异步落库 | 计数、埋点 | 宕机丢数据 |
 
-构建**多级缓存架构**，在L1本地缓存、L2分布式缓存和L3持久化存储之间实现最优平衡，解决缓存穿透、雪崩、击穿等经典问题，保证数据最终一致性。
+默认选 Cache-Aside；只有「写后立刻读且不能脏」才考虑 Write-Through。
 
-**适用场景**:
-1. **高并发读优化** — 热点数据读取QPS极高，数据库无法承受
-2. **响应延迟优化** — API响应时间要求从100ms降至10ms以内
-3. **多级缓存体系建设** — 从零设计或优化现有缓存架构
+## 2. 参数起点
 
-## 📥 输入
+- TTL：热点数据 5–30 分钟；配置类 1 小时；用户会话 30 分钟；禁止永不过期（除白名单）。
+- TTL 加随机抖动 ±10%，防止同一批 key 同时失效。
+- 本地 L1（Caffeine）≤ 5 分钟、容量 ≤ 1 万条；Redis L2 作为共享层。
+- 单 value ≤ 10 KB；超过拆分为多个 key，避免大 key 阻塞。
+- 单实例 Redis 量级 10 万 ops/s；到 8 万就应评估分片。
 
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `system_profile` | object | ✅ | 系统概况：`{qps, read_write_ratio, latency_target, data_size}` |
-| `data_access_patterns` | array | ✅ | 数据访问模式列表：`{data_type, hotness, update_frequency, consistency_need}` |
-| `current_architecture` | string | ❌ | 当前架构描述（如有） |
-| `infrastructure` | object | ❌ | 基础设施：`{redis_cluster, memory_budget, network_bandwidth}` |
-| `consistency_tolerance` | enum | ❌ | `strong` / `eventual_with_bound` / `eventual`，默认 `eventual_with_bound` |
+## 3. 三大故障与处置
 
-## 📤 输出
+### 穿透（查不存在的数据）
 
-```json
-{
-  "cache_topology": {
-    "levels": [
-      {
-        "level": "int",
-        "name": "string — L1/L2/L3",
-        "technology": "string — Caffeine/Redis/MySQL",
-        "capacity": "string",
-        "ttl_range": "string",
-        "data_scope": "string — 该层缓存的数据范围"
-      }
-    ],
-    "data_flow": "string — 数据流向描述"
-  },
-  "strategy_per_data_type": [
-    {
-      "data_type": "string",
-      "cache_pattern": "enum — cache-aside / read-through / write-through / write-behind",
-      "ttl": "string",
-      "invalidation_strategy": "string",
-      "consistency_model": "string"
-    }
-  ],
-  "problem_solutions": {
-    "cache_penetration": {"solution": "string", "implementation": "string"},
-    "cache_breakdown": {"solution": "string", "implementation": "string"},
-    "cache_avalanche": {"solution": "string", "implementation": "string"},
-    "hot_key": {"solution": "string", "implementation": "string"}
-  },
-  "consistency_guarantee": {
-    "strategy": "string — 一致性策略",
-    "delayed_double_delete": "boolean — 是否使用延迟双删",
-    "message_queue_invalidation": "boolean — 是否使用MQ异步失效",
-    "version_vector": "boolean — 是否使用版本向量"
-  },
-  "monitoring": {
-    "key_metrics": ["string — 需要监控的关键指标"],
-    "alert_rules": [
-      {"metric": "string", "threshold": "string", "action": "string"}
-    ]
-  },
-  "code_templates": {
-    "cache_aside_pattern": "string — Cache-Aside伪代码",
-    "bloom_filter_setup": "string — 布隆过滤器配置"
-  }
-}
+```python
+if bloom.might_contain(key) is False:
+    return None                     # 布隆过滤器直接拦截
+val = redis.get(key)
+if val is None:
+    row = db.query(key)
+    redis.set(key, row or "__NULL__", ex=300)   # 空值缓存 5 分钟
 ```
 
-## 📋 执行步骤
+- 布隆过滤器误判率设 1%，容量按「预计 key 数 × 10 bit」估。
+- 空值缓存必须带短 TTL，否则新增数据后仍读不到。
 
-### 阶段一：需求分析与缓存适用性评估
+### 击穿（热点 key 过期瞬间）
 
-1. **性能瓶颈识别** — 分析当前系统的性能瓶颈是否真的是IO/数据库
-2. **数据访问模式分析** — 识别热点数据、读写比、数据更新频率
-3. **缓存适用性判断** — 不是所有数据都适合缓存：
-   - ✅ 适合：读多写少、可容忍短暂不一致、数据访问有热点
-   - ❌ 不适合：写多读少、强一致性要求、数据无热点
-4. **确定缓存目标** — 命中率目标（>95%）、延迟目标（<5ms）、一致性目标
+- 互斥重建：`SET lock:key 1 NX EX 3`，拿不到锁的请求等待 50 ms 后重试读缓存。
+- 逻辑过期：value 内带 `expire_at`，过期后异步重建，读方先返回旧值。
+- 热点 key 预热：发布前把 Top 100 key 主动写入。
 
-### 阶段二：多级缓存架构设计
+### 雪崩（大量 key 同时失效 / Redis 宕机）
 
-5. **L1本地缓存设计**:
-   - 技术选型：Caffeine(Guava) / Ehcache
-   - 适用场景：极高频读取、数据量小、可容忍短暂不一致
-   - 配置要点：容量上限、过期策略、刷新机制
-6. **L2分布式缓存设计**:
-   - 技术选型：Redis Cluster / Redis Sentinel
-   - 数据结构选择：String/Hash/List/Set/ZSet按场景选择
-   - 内存优化：压缩、序列化方式、大Key拆分
-7. **L3数据库层设计**:
-   - 查询优化：索引优化、读写分离
-   - 作为缓存的兜底层
-8. **数据流向设计** — 定义读写请求在各层之间的流转路径
+- TTL 抖动 ±10%；分批预热；Redis 主从 + 哨兵，故障切换 < 30 s。
+- 降级开关：缓存不可用时限流到 DB 可承受 QPS（按压测值 60% 设）。
+- 多级缓存兜底：L1 本地缓存可在 Redis 全挂时顶 5 分钟。
 
-### 阶段三：缓存模式与策略选择
+## 4. 一致性：别追求强一致，追求可接受的窗口
 
-9. **Cache-Aside (旁路缓存)**:
-   - 读：先查缓存 → 命中返回 → 未命中查DB → 写入缓存
-   - 写：先更新DB → 再删除缓存（而非更新缓存）
-10. **Read-Through / Write-Through**:
-    - 缓存层封装DB操作，应用只与缓存交互
-    - 适合：缓存数据结构与DB一致
-11. **Write-Behind (异步写回)**:
-    - 写操作先写缓存，异步批量写入DB
-    - 适合：写入量大、可容忍少量数据丢失
-12. **选择依据** — 根据数据类型和一致性需求选择不同模式
+- 更新顺序：先更新 DB，再删缓存（不是更新缓存）。
+- 延迟双删：删缓存 → 更新 DB → 500 ms 后再次删，覆盖并发读回填。
+- 更强方案：订阅 binlog（Canal/Debezium），异步删缓存，窗口通常 < 1 s。
+- 接受边界：读写分离 + 主从延迟下，最坏不一致窗口 = 主从延迟 + TTL 余量。
 
-### 阶段四：经典问题解决方案
+## 5. 容量与淘汰
 
-13. **缓存穿透** — 查询不存在的数据导致请求直达DB：
-    - 方案：布隆过滤器 + 空值缓存（TTL 2-5分钟）
-14. **缓存击穿** — 热点Key过期瞬间大量请求穿透：
-    - 方案：互斥锁重建 + 逻辑过期（不设物理TTL）
-15. **缓存雪崩** — 大量Key同时过期：
-    - 方案：TTL加随机偏移 + 多级缓存 + 限流降级
-16. **热Key问题** — 单个Key访问量过大：
-    - 方案：本地缓存 + Redis Key分片（key_1, key_2...）
+- 内存水位 > 70% 告警，> 85% 必须扩容或缩短 TTL。
+- `allkeys-lru` 适合纯缓存；`volatile-lru` 适合「缓存 + 持久 key 混布」。
+- 大 key 扫描：`redis-cli --bigkeys` 每周一次；单 key > 10 KB 列入治理。
+- 热 key 探测：采样 1% 请求统计 key 频次，Top 10 做本地缓存。
 
-### 阶段五：一致性保证与监控
+## 6. 失败模式
 
-17. **延迟双删** — 更新DB后删缓存，延迟N毫秒再删一次
-18. **消息队列异步失效** — DB变更发送消息，消费端异步删除缓存
-19. **版本号机制** — 携带版本号，低版本的写入不覆盖高版本
-20. **监控体系建设** — 命中率、延迟、内存使用、连接数、慢查询
+| 现象 | 根因 | 修法 |
+|---|---|---|
+| 更新后读到旧值 | 先删缓存后写库 | 改顺序 + 延迟双删 |
+| 整点大量 miss | TTL 无抖动 | 加 ±10% 随机 |
+| Redis CPU 飙高 | 大 key / 热 key | 拆分 + 本地缓存 |
+| 缓存与库长期不一致 | 无 binlog 补偿 | 加对账任务，每日比对 |
+| 内存满后误删持久数据 | 淘汰策略选错 | 分离实例，持久 key 单独部署 |
 
-## ✅ 检查清单
+## 7. 验收信号
 
-- [ ] 是否分析了数据访问模式并确认缓存适用性
-- [ ] 缓存层级和每层职责是否清晰
-- [ ] 每种数据类型的缓存策略是否已确定
-- [ ] 缓存穿透/击穿/雪崩方案是否已准备
-- [ ] 一致性策略是否满足业务需求
-- [ ] 缓存Key命名规范是否已制定
-- [ ] 监控告警是否已配置
-- [ ] 缓存容量规划是否考虑了数据增长
+- 命中率 ≥ 80%（读多写少业务 ≥ 90%）；低于阈值先查 key 设计。
+- 缓存层 P99 ≤ 5 ms；DB 回源 QPS 不超过压测上限的 60%。
+- 故障演练：手动下线 Redis，接口错误率 < 1%，恢复后 5 分钟内命中率回到基线。
 
-## ⚠️ 常见陷阱
+## 8. 证据与延伸
 
-| 陷阱 | 说明 | 规避方法 |
-|------|------|---------|
-| 缓存所有数据 | 不加区分地缓存一切 | 只缓存热点数据，写多读少的数据不缓存 |
-| 更新缓存而非删除 | 写DB同时更新缓存，并发下数据不一致 | 写操作只删除缓存，让读操作重建 |
-| TTL设置不合理 | 太短导致命中率低，太长导致数据过期 | 根据数据更新频率设定差异化T
+- 分层与一致性问题清单：[[缓存架构设计]]。
+- 微服务下的缓存边界：[[微服务架构]]、[[ServiceMesh与治理]]。
+- 可观测性配套：[[可观测性与韧性]]。
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

@@ -11,169 +11,74 @@ metadata:
 
 # technical database selection
 
-# Database Selection Decision
+> 边界：本卡管「主库选型」，不管缓存层（→ [[uSkill-ai-engineering-technical-cache-architecture-design]]）、消息中间件（→ [[uSkill-ai-engineering-technical-message-queue-selection]]）与向量库专项（→ [[向量数据库选型实战]]）。
 
-> **角色**: 数据架构师 | **核心工具**: AI大模型, 性能基准测试, 数据模型分析 | **效率目标**: 系统化数据库选型，避免选型失误导致的技术债务
+## 1. 先问四个数，再看候选清单
 
-## 🎯 目标
+| 问题 | 分档 | 影响 |
+|---|---|---|
+| 日增数据量 | < 1 GB / 1–50 GB / > 50 GB | 决定单机还是分布式 |
+| 读写比 | 读多写少 / 读写均衡 / 写多 | 决定索引与副本策略 |
+| 事务需求 | 强一致 / 最终一致 / 无 | 排除部分 NoSQL |
+| 查询形态 | 主键点查 / 多条件组合 / 聚合分析 / 全文 | 决定引擎类型 |
 
-基于**数据特征、访问模式和业务需求**，构建科学的数据库选型决策框架，在关系型、文档型、键值、列族、图、时序等多种数据库中做出最优选择。
+四个数没齐就选型，等于掷骰子。
 
-**适用场景**:
-1. **新项目选型** — 为新系统选择主数据库
-2. **多数据库架构** — 为不同场景选择互补的数据库组合
-3. **数据库迁移** — 评估是否需要从现有数据库迁移到更合适的方案
+## 2. 候选对照（量级参考，非 benchmark 承诺）
 
-## 📥 输入
+| 引擎 | 强项 | 单机量级 | 典型不适用 |
+|---|---|---|---|
+| PostgreSQL | 事务 + JSONB + 扩展（pgvector/PostGIS） | 数千–2 万 TPS 简单写 | 亿级宽表聚合 |
+| MySQL | 生态成熟、运维人才多 | 与 PG 同量级 | 复杂分析、JSON 深查询 |
+| SQLite | 零运维、单文件 | 读 10 万 QPS 级（同进程） | 多写并发、网络访问 |
+| ClickHouse | 列存聚合 | 亿行聚合亚秒级 | 高频点更新、事务 |
+| MongoDB | 文档模型、灵活 Schema | 万级 TPS | 跨文档强事务、财务账本 |
+| Redis | 内存 KV | 10 万+ ops/s | 作为唯一持久化主库 |
 
-| 参数 | 类型 | 必填 | 说明 |
-|------|------|------|------|
-| `data_characteristics` | object | ✅ | 数据特征：`{structure, volume, velocity, variety, lifecycle}` |
-| `access_patterns` | array | ✅ | 主要访问模式：读写比、查询复杂度、热点分布 |
-| `consistency_requirement` | enum | ✅ | `strong` / `eventual` / `mixed` |
-| `scale_requirement` | object | ✅ | 规模需求：`{data_size, qps, concurrent_connections}` |
-| `team_expertise` | array | ❌ | 团队熟悉的技术栈 |
-| `budget` | enum | ❌ | `open_source_only` / `moderate` / `enterprise`，默认 `moderate` |
-| `compliance` | array | ❌ | 合规要求（数据本地化、加密、审计等） |
+## 3. 决策树（按顺序排除）
 
-## 📤 输出
+1. 需要跨行/跨表强事务（转账、库存扣减、账本）→ PostgreSQL / MySQL，直接排除 MongoDB 与 ClickHouse。
+2. 单机数据 < 100 GB 且团队 < 10 人 → PostgreSQL 起步；没有明确理由不要上分布式。
+3. 分析型查询占 > 30%，扫描行数 > 1,000 万 → 主库之外加 ClickHouse 只读副本。
+4. 文档结构每月变、字段不固定 → MongoDB；但金额、余额仍放关系库。
+5. 纯 KV、QPS > 5 万、可容忍丢少量 → Redis + 定期落盘；不可当账本。
+6. 向量检索 chunk > 500 万 → 专用向量库；< 500 万优先 pgvector，少一个组件。
 
-```json
-{
-  "primary_recommendation": {
-    "database": "string — 推荐数据库名称",
-    "category": "enum — RDBMS / document / key-value / column-family / graph / time-series / search",
-    "rationale": "string — 选择理由",
-    "pros": ["string"],
-    "cons": ["string"]
-  },
-  "alternative_options": [
-    {
-      "database": "string",
-      "category": "string",
-      "rationale": "string",
-      "trade_offs": "string — 与首选方案的权衡"
-    }
-  ],
-  "polyglot_persistence": {
-    "needed": "boolean — 是否需要多数据库组合",
-    "components": [
-      {"database": "string", "purpose": "string", "data_ownership": "string"}
-    ]
-  },
-  "architecture_guidance": {
-    "data_model": "string — 数据模型建议",
-    "sharding_strategy": "string — 分片策略",
-    "replication_strategy": "string — 复制策略",
-    "caching_layer": "string — 缓存层建议",
-    "backup_strategy": "string — 备份策略"
-  },
-  "migration_path": {
-    "complexity": "enum — low / medium / high",
-    "estimated_duration": "string",
-    "key_steps": ["string"]
-  },
-  "tco_estimate": {
-    "monthly_cost": "string — 月度成本估算",
-    "cost_breakdown": "string — 成本构成"
-  }
-}
-```
+## 4. 迁移成本必须计入
 
-## 📋 执行步骤
+- 双写迁移期按 2–4 周估；回滚方案必须在切流前演练一次。
+- 数据校验：行数、金额汇总、抽样 1,000 条逐字段比对，三项全过才切。
+- 索引重建时间 ≈ 数据量 / 写入吞吐；1 亿行建 B-tree 常以小时计，需在低峰窗口。
+- 选型评分表给「运维成本」至少 25% 权重：没人会修的引擎等于负债。
 
-### 阶段一：需求分析与数据特征画像
+## 5. 常见误判
 
-1. **数据结构分析** — 判断数据特征：
-   - 高度结构化（表格/关系明确） → 关系型
-   - 半结构化（JSON/XML/灵活Schema） → 文档型
-   - 时序数据（带时间戳的指标/日志） → 时序数据库
-   - 关系网络（社交关系/知识图谱） → 图数据库
-   - 简单键值对（缓存/会话/配置） → 键值存储
-2. **访问模式分析** — 明确读写比、查询模式、聚合需求
-3. **规模与性能需求** — 量化数据量、QPS、延迟要求
-4. **一致性需求** — 确定强一致性/最终一致性的边界
+| 误判 | 后果 | 纠正 |
+|---|---|---|
+| 用 ES 当主库 | 无事务、写入放大、恢复慢 | ES 只做检索副本 |
+| 一开始就分库分表 | 运维复杂度提前爆炸 | 单表 < 2,000 万行先优化索引 |
+| MongoDB 存余额 | 跨文档事务弱，对账困难 | 金额入关系库，明细可文档化 |
+| 拿 Benchmark 当生产 | 数据集与查询分布不同 | 用自己前 20 条慢查询压测 |
+| 忽略连接数 | 应用一扩容就打满 | 连接池上限 = 库上限 / 实例数 |
 
-### 阶段二：数据库类型匹配
+## 6. 验收清单
 
-5. **关系型 (MySQL/PostgreSQL/TiDB)**:
-   - ✅ 适用：复杂查询、事务一致性、成熟生态
-   - ❌ 不适用：极高写入吞吐、灵活Schema、超大规模
-6. **文档型 (MongoDB/CouchDB)**:
-   - ✅ 适用：灵活Schema、快速迭代、内容管理
-   - ❌ 不适用：复杂跨文档事务、强关系查询
-7. **列族 (Cassandra/HBase)**:
-   - ✅ 适用：超大规模写入、时序数据、宽表查询
-   - ❌ 不适用：复杂事务、随机读取密集
-8. **键值 (Redis/DynamoDB)**:
-   - ✅ 适用：缓存、会话、排行榜、简单查询
-   - ❌ 不适用：复杂查询、大数据量持久存储
-9. **图 (Neo4j/JanusGraph)**:
-   - ✅ 适用：关系查询、路径分析、推荐系统
-   - ❌ 不适用：简单CRUD、大规模聚合
-10. **时序 (InfluxDB/TimescaleDB/TDengine)**:
-    - ✅ 适用：IoT数据、监控指标、日志分析
-    - ❌ 不适用：复杂关系、事务操作
-11. **搜索 (Elasticsearch/MeiliSearch)**:
-    - ✅ 适用：全文搜索、日志分析、聚合分析
-    - ❌ 不适用：主数据存储、强一致性
+- 用生产前 20 条慢查询跑压测，P95 达标（OLTP 常见目标 < 100 ms）。
+- 备份恢复演练通过：全量 + binlog 恢复到任意时间点，RPO ≤ 5 分钟。
+- 监控覆盖：连接数、慢查询数、复制延迟、磁盘水位；四项都设告警。
+- 选型文档写清「为什么不选另外两个」，便于 12 个月后复审。
 
-### 阶段三：候选方案评估
+## 7. 两个必算公式
 
-12. **生成候选列表** — 匹配2-3个候选数据库
-13. **维度打分** — 从以下维度评估：
-    - 功能匹配度（30%）
-    - 性能/可扩展性（25%）
-    - 运维复杂度（15%）
-    - 社区/生态成熟度（15%）
-    - 成本（15%）
-14. **多数据库组合评估** — 判断是否需要polyglot persistence
+- 连接池上限（Hikari 官方建议）：`(CPU 核数 × 2) + 磁盘数`。4 核 SSD 机器约 10–12 个连接/实例；50 个实例 × 12 = 600，超过 PostgreSQL 默认 `max_connections=100`，必须上 PgBouncer（transaction 模式）。
+- 索引命中判断：过滤后行数 / 总行数 < 5% 时索引通常更快；> 20% 时全表扫描可能更优。用 `EXPLAIN (ANALYZE, BUFFERS)` 看 `rows` 估算与实际偏差，偏差 > 10 倍先 `ANALYZE`。
+- 单表行数经验线：OLTP 表 < 2,000 万行；超过先优化索引与归档，再考虑分区；> 5,000 万行按时间分区。
+- autovacuum 触发阈值默认 `50 + 0.2 × 行数`；大表要按表调低，否则膨胀拖慢查询。
 
-### 阶段四：架构指导与迁移规划
+## 8. 证据与延伸
 
-15. **数据模型设计** — 根据选定数据库设计最优数据模型
-16. **分片与复制策略** — 设计水平扩展和高可用方案
-17. **迁移路径规划** — 如果涉及迁移，制定详细的迁移计划
-18. **TCO估算** — 计算包含许可、运维、人力的总拥有成本
-
-## ✅ 检查清单
-
-- [ ] 数据特征和访问模式是否已充分分析
-- [ ] 是否评估了至少2个候选方案
-- [ ] 是否考虑了3-5年的数据增长预期
-- [ ] 团队是否具备所选数据库的运维能力
-- [ ] 是否考虑了备份恢复和灾难恢复方案
-- [ ] 是否评估了云托管 vs 自建的利弊
-- [ ] 多数据库方案的数据一致性是否已明确
-- [ ] 是否有性能基准测试数据支撑
-
-## ⚠️ 常见陷阱
-
-| 陷阱 | 说明 | 规避方法 |
-|------|------|---------|
-| 锤子找钉子 | 熟悉MySQL就什么都用MySQL | 以需求驱动选型，而非技术偏好 |
-| 过度设计 | 小项目就上分布式数据库 | 从简开始，按需演进 |
-| 忽视运维成本 | 选了牛逼的数据库但没人会运维 | 团队能力是重要选型依据 |
-| CAP理论忽视 | 不理解一致性/可用性/分区容错的权衡 | 明确业务对一致性和可用性的要求 |
-| 盲目追新 | 跟风选择最新最热的数据库 | 优先选择经过生产验证的方案 |
-
-## 🔗 关联
-
-- **相关技能**: 微服务拆分决策, 缓存架构设计, 消息队列选型
-- **推荐工具**: db-benchmark.com, Jepsen测试报告
-- **经典著作**: 《Designing Data-Intensive Applications》— Martin Kleppmann
-
-
-#### ⚠️ 边界约束
-
-> 此区块定义此 Skill 的硬性限制和软性约束，确保执行不越界。
-
-**硬性约束（必须遵守）**：
-1. 不得违反相关法律法规和平台规则
-2. 不得泄露用户隐私数据
-3. 不得在未经验证的情况下做出不可逆决策
-
-**软性约束（建议遵守）**：
-1
+- 向量场景的实测对比：[[向量数据库选型实战]]。
+- 分布式理论与取舍：[[分布式核心定理]]、[[架构风格与模式]]。
+- 领域建模对表结构的影响：[[领域驱动设计]]。
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

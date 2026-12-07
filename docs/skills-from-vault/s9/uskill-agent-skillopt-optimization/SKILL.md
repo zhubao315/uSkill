@@ -57,40 +57,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [Gen3 审计] → 先对 skill_doc 跑标准校验
-    → 9 模块 H2 是否齐全（🎯目标/📥输入/📤输出/🔄执行流程/📝Prompt/⚠️异常/✅自检/💡示例/🧪Self-Play）
-    → IF 缺模块：标 P0 gap，记入 gen3_gap
-    → IF 行数<200 或 IF/THEN<3 或 Self-Play<5：标 P0 gap
-    → ELSE：进入失败分析分支
-
-2. [失败分析] → 结合 execution_feedback 分析
-    → 定义不清：概念模糊导致理解偏差
-    → 流程缺失：步骤不完整导致执行遗漏
-    → 边界遗漏：异常未覆盖
-    → Prompt缺陷：模板槽位/指令不准确
-    → IF 反馈为"超时"：优先查执行流程是否缺超时/中断分支
-    → ELSE IF 反馈为"分类错"：优先查输入 Schema 与判定规则
-
-3. [缺陷定位] → 定位到具体 section
-    → 检查：输入 Schema 是否完整？执行流程是否有 IF/THEN 分支？
-    → 检查：异常处理是否覆盖？Self-Play ≥5 且真实？
-    → IF 缺陷跨多 section：按严重度排序后批量修订
-
-4. [优化建议] → 生成针对性修订
-    → 规则：每条建议必须指向具体 section + 修改内容 + 原因
-    → IF 改动 Frontmatter：校验 title/version/created/tags 等齐全
-
-5. [文档更新+验证] → 输出修订并闭环
-    → 保持原有结构，补充缺失、修正错误
-    → THEN 重跑 uSkill_upgrade_audit.py，对比 before/after_score
-    → IF after_score 仍不达标：返回步骤 2 二次迭代
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准优化 Prompt
@@ -170,6 +136,38 @@ description: |
 }
 ```
 
-### 示例 2：执行超时（边
+### 示例 2：执行超时（边界）
+
+**输入**：
+```json
+{
+  "skill_doc": "风控Agent",
+  "execution_feedback": "风控 Agent 执行超时（连续 3 次 >30s）",
+  "failure_cases": ["遍历全部规则导致超时"]
+}
+```
+
+**输出**：
+```json
+{
+  "root_cause": "规则匹配逻辑过于复杂，每次执行需遍历全部规则且无超时保护",
+  "gen3_gap": [{"check": "IF/THEN", "passed": true, "detail": "分支足够"}, {"check": "边界覆盖", "passed": false, "detail": "缺超时异常处理"}],
+  "issues": [{"type": "边界遗漏", "severity": "P0", "description": "执行流程缺少超时/中断分支", "section": "🔄 执行流程"}],
+  "optimizations": [
+    {"section": "🔄 执行流程", "change": "增加：IF 单次执行>10s 则中断并降级为简单规则", "reason": "避免无限等待"},
+    {"section": "⚠️ 异常处理", "change": "增加超时行：记录日志+降级", "reason": "保证可用性"}
+  ],
+  "verification": {"before_score": 68, "after_score": 94, "rerun_cmd": "python3 uSkill_upgrade_audit.py 风控Agent"}
+}
+```
+
+---
+
+## 🧪 Self-Play 测试
+
+| # | 场景 | 期望 |
+|---|------|------|
+| 1 | 模块缺失 | 标 P0 gap + 补模块 |
+| 2 | 定义不
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

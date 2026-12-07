@@ -49,8 +49,6 @@ This skill provides a structured framework for identifying and applying this qua
 ```
 
 **使用说明**：
-- 替换方括号内的占位符为实际内容
-- 根据具体场景调整要求部分
 - 输出格式可根据需要修改
 
 ## 📤 输出
@@ -92,6 +90,6 @@ Before assessing any work, understand what "gold line" means in the target domai
 | **Code** | Correctness, readability, architectural elegance, edge-case handling, composability | Code that reads like prose; abstractions that reveal the problem's true shape; tests that illuminate intent | Lines of code ≠ productivity; "works" ≠ well-crafted |
 | **Design** | Visual hierarchy, affordance clarity, aesthetic coherence, restraint, emotional tone | Design that feels inevitable; UI that disappears; choices that serve function AND beauty | "Pretty" ≠ good design; trendy ≠ timeless |
 | **Presentation** | Narrative arc, signal-to-noise ratio, audience calibration, visual-text harmony | Talk that teaches something unexpected; slides that amplify rather than duplicate speech | "Engaging" ≠ informative; "polished" ≠ substantive |
-| **Philosophy** | Argument rigor, conceptual clarity, origina
+| **Philosophy** | Argument rigor, conceptual clarity, original insight, intellectual honesty |
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

@@ -58,34 +58,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [结构抽象] → 把源方案提炼为"角色—动作—资源—反馈"四元组
-   → 判断条件：源方案是否含可分离的机制（非纯文化/偶然）？
-     → 是：进入映射
-     → 否：退回，提示"该案例不适合类比，建议直接学习源领域"
-
-2. [要素映射] → 四元组逐项对齐到目标领域
-   → 判断条件：每项映射都有目标领域对应物吗？
-     → 是：标记为"高/中适配"
-     → 否：标记"低适配"并寻找替代源或放弃该项
-
-3. [约束校验] → 套用目标领域硬约束过滤
-   → 判断条件：映射是否触碰合规/资源/物理红线？
-     → 是：触发"适配调整"，给出合规等价替代
-     → 否：进入验证
-
-4. [可行性验证] → 用最小成本试错验证核心假设
-   → 判断条件：能否用一次小实验证伪？
-     → 是：给出 1 周试点方案
-     → 否：给出"观察指标+阶段门槛"
-
-5. [输出方案] → 落地计划 + 风险清单
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准类比 Prompt
@@ -231,49 +203,5 @@ description: |
 
 
 ---
-
-## 📖 Context Read `[v3新增]`
-
-> 来源：taste-skill 的 Brief Inference + Design Read
-
-在执行前，先输出一行判断：
-
-> "Reading this as: [认知任务] for [思考深度], with [问题复杂度], leaning toward [思维框架/分析工具]."
-
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
-
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
-
----
-
-## 🚫 Anti-Rationalization Table `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的核心创新
-
-| Agent 常见借口 | 反驳 |
-|--------------|------|
-| ""这个我知道"" | "知道自己不知道才是认知升级的起点" |
-| ""这跟我无关"" | "跨领域知识是创新的最大来源" |
-| ""直觉告诉我这样做"" | "直觉是过去的偏见，数据才是现在的真相" |
-| ""大家都这样做"" | "从众是认知懒惰的最常见表现" |
-
----
-
-## 🛡️ Three-Tier Boundaries `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的边界系统
-
-### ✅ Always do（自动执行）
-- 执行核心功能（见原技能流程）
-- 输出结构化结果
-- 检查常见错误
-
-### ⚠️ Ask first（先问再做）
-- 用户意图不明确时
-- 操作不可逆
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

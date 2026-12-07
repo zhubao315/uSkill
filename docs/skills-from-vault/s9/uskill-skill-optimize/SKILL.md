@@ -47,37 +47,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [失败分析] → 分析执行失败原因
-   → 定义不清：概念模糊导致理解偏差
-   → 流程缺失：步骤不完整导致执行遗漏
-   → 边界遗漏：异常情况未覆盖
-   → Prompt缺陷：Prompt模板不准确
-
-2. [缺陷定位] → 定位Skill文档中的具体缺陷
-   → 检查：输入Schema是否完整？
-   → 检查：执行流程是否有分支？
-   → 检查：异常处理是否覆盖？
-   → 检查：Self-Play测试是否充分？
-
-3. [优化建议] → 生成针对性优化建议
-   → 规则：建议必须具体到文档的哪个section
-   → 规则：建议应说明修改原因
-
-4. [文档更新] → 输出更新后的Skill内容
-   → 保持原有结构
-   → 补充缺失部分
-   → 修正错误部分
-
-5. [验证建议] → 建议验证方式
-   → Self-Play测试用例
-   → 人工审查checklist
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准优化 Prompt
@@ -241,37 +210,11 @@ description: |
 
 ---
 
-## 📖 Context Read `[v3新增]`
+## 🔄 IF/THEN 决策分支
 
-> 来源：taste-skill 的 Brief Inference + Design Read
-
-在执行前，先输出一行判断：
-
-> "Reading this as: [任务类型] for [用户水平], with [约束条件], leaning toward [方法/工具]."
-
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
-
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
-
----
-
-## 🚫 Anti-Rationalization Table `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的核心创新
-
-| Agent 常见借口 | 反驳 |
-|--------------|------|
-| ""这个我知道"" | "知道自己不知道才是认知升级的起点" |
-| ""这跟我无关"" | "跨领域知识是创新的最大来源" |
-| ""直觉告诉我这样做"" | "直觉是过去的偏见，数据才是现在的真相" |
-| ""大家都这样做"" | "从众是认知懒惰的最常见表现" |
-
----
-
-## 🛡️ Three-Tier B
+- IF 输入数据质量不足以支撑自动化决策 → THEN 转交人工判断，输出不确定性说明
+- IF 执行过程中遇到未预期的异常 → THEN 记录异常 + 降级处理 + 升级给人类
+- IF 输出结果置信度 < 0.6 → THEN 标记低置信度 + 要求人工验证
+- ELSE（所有检查通过）→ THEN 输出结果 + 验证证据
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

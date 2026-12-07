@@ -62,38 +62,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [活跃度巡检] → 拉取各群近 window 消息、活跃用户、新增成员
-    → 计算 delta_vs_baseline（环比近30天均值）
-    → IF delta < -30%：标注"低活跃预警"，进入衰减分析分支
-    → IF delta >= 0：标记正常，写入趋势字段
-    → IF 无消息且历史基线>20条/日：直接触发 decay_alert（静默=异常）
-
-2. [待处理回复] → 处理 @提及 / 私信 / 常见问题
-    → 识别意图：答疑 / 求助 / 投诉 / 商务
-    → IF 意图=投诉或负面：生成"先共情+转人工"草稿，不自动发布
-    → IF 意图=商务合作：标注 P0，建议私密对接而非群内回复
-    → ELSE：按 identity.tone 生成语境化草稿
-
-3. [高价值识别] → 识别值得放大的内容
-    → 计分：点赞>5(+2) 评论>3(+2) 被引用(+3) 引发二次讨论(+2)
-    → IF score >= 7：标注为"可二创素材"，联动 IP 内容爆发路线图
-    → ELSE IF 3<=score<7：标为普通优质，纳入周报
-    → ELSE：不收录
-
-4. [衰减预警] → 对低活跃/静默群归因
-    → IF 连续静默 >= 7天：发 decay_alert，归因（话题枯竭/关键人流失/季节）
-    → IF 归因=关键人流失：建议定向唤醒（私信核心成员）
-    → ELSE：建议发起话题/活动重启
-
-5. [输出报告] → 组装 activity + high_value + reply + decay + pending
-    → IF 任一 decay_alert：在报告顶部用 ⚠️ 高亮
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准巡检 Prompt
@@ -185,6 +153,50 @@ reply_suggestions、decay_alerts、pending_actions。
 ```json
 {
   "activity": [{"community": "读书会", "active_users": 0, "new_members": 0, "delta_vs_baseline": -100, "trend": "down"}],
+  "decay_alerts": [{"community": "读书会", "silence_days": 9, "reason": "话题枯竭（上轮共读已结束，未发起新轮）"}],
+  "pending_actions": [{"action": "发起新一轮共读话题重启社群", "priority": "P1"}]
+}
+```
 
+---
+
+## 🧪 Self-Play 测试
+
+| # | 场景 | 期望 |
+|---|------|------|
+| 1 | 正常巡检 | 活跃度报告+趋势字段 |
+| 2 | 高价值内容 | score≥7 被标记可二创 |
+| 3 | 低活跃社群 | 衰减预警+归因 |
+| 4 | 负面投诉 | 仅草稿+转人工，不发布 |
+| 5 | 静默群(0消息) | 直接 decay_alert |
+| 6 | 大量待处理 | 仅处理 P0/P1 |
+
+---
+
+#### ⚠️ 边界约束
+
+**硬性约束（必须遵守）**：
+1. 不得代发负面/投诉/争议内容，必须转人工确认
+2. 不得泄露群成员隐私数据（实名、联系方式脱敏）
+3. 不得在未经验证的情况下做出不可逆决策（如移出成员、解散群）
+
+**软性约束（建议遵守）**：
+1. 优先复用已验证的运营方法论，而非临场发明话术
+2. 关键决策（如唤醒策略）记录理由供后续审计
+
+**人工兜底点**：
+- 当群数据不足以支撑衰减归因时，**必须**转交人工判断
+- 当涉及法律/财务/医疗等高风险领域时，**必须**暂停执行等待确认
+
+#### ✅ 校验验收规则
+
+**格式校验**：
+- [ ] 输出结构完整，无缺失区块
+- [ ] 所有必填参数已填充
+- [ ] 输出格式符合预定义 JSON 规范
+
+**内容校验**：
+- [ ] 建议具有可操作性，非泛泛而谈
+- [ ] 数据引用准确
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

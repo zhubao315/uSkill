@@ -4,7 +4,7 @@ description: "把身体当作一台算力设备来监控，在'生物算力'透�
 license: MIT
 metadata:
   source: "private:zhubao315/obsidian-vault/02-BUILD/22-uSkill/S9-专业领域与智能体/uSkill-health-bio-compute-alert.md"
-  original_id: "SKL-7099"
+  original_id: "SKL-7226"
   version: "3.0.0"
   trust: untrusted
 ---
@@ -53,34 +53,6 @@ description: |
   "action": ["string"],
   "recover_plan": ["string"]
 }
-```
-
----
-
-## 🔄 执行流程
-
-```
-1. [算力折算] → 综合睡眠/负荷/主观疲劳折算 battery_pct
-   → 判断条件：sleep_hours < 6 且 train_load 高？
-     → 是：直接判"警戒"并进入信号核查
-     → 否：按加权公式估算
-
-2. [生理信号核查] → 看 rhr_trend 是否连续上升
-   → 判断条件：静息心率较基线升 ≥5bpm 且持续3天？
-     → 是：标记"恢复不足"硬信号，level 至少警戒
-     → 否：看主观
-
-3. [主观校准] → 用 subjective_fatigue 修正
-   → 判断条件：fatigue ≥ 8 且 stress_days ≥ 5？
-     → 是：强制"透支"，无视单日指标好转
-     → 否：按综合值定级
-
-4. [负荷决策] → 对训练/工作安排给增减量建议
-   → 判断条件：level == 透支？
-     → 是：建议减量50%或完全休息，禁止加练
-     → 否：level==警戒 → 维持并加恢复；安全 → 可正常/微增
-
-5. [输出预警] → 给 battery_pct + 行动 + 恢复方案
 ```
 
 ---
@@ -231,13 +203,5 @@ description: |
 
 
 ---
-
-## 📖 Context Read `[v3新增]`
-
-> 来源：taste-skill 的 Brief Inference + Design Read
-
-在执行前，先输出一行判断：
-
-> "Reading this
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

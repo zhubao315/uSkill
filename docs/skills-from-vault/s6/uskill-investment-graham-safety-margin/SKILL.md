@@ -140,38 +140,32 @@ metadata:
 
 ---
 
-## 📖 Context Read `[v3新增]`
+## 🔄 IF/THEN 决策分支
 
-> 来源：taste-skill 的 Brief Inference + Design Read
+- IF 输入数据质量不足以支撑自动化决策 → THEN 转交人工判断，输出不确定性说明
+- IF 执行过程中遇到未预期的异常 → THEN 记录异常 + 降级处理 + 升级给人类
+- IF 输出结果置信度 < 0.6 → THEN 标记低置信度 + 要求人工验证
+- ELSE（所有检查通过）→ THEN 输出结果 + 验证证据
 
-在执行前，先输出一行判断：
 
-> "Reading this as: [投资决策类型] for [投资者风格], with [风险偏好], leaning toward [分析框架/数据源]."
+## 📝 Prompt 模板
 
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
+> 用于调用 AI 辅助执行本技能的标准提示词模板。
 
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
+**核心提示词**：
+```
+你是一位格雷厄姆安全边际分析专家，擅长运用价值投资原则评估股票的内在价值和安全边际。请根据以下输入进行安全边际分析：
+输入：[目标公司财务数据、当前股价、行业背景]
+要求：[计算内在价值、评估安全边际、分析资产负债表质量、判断管理层能力]
+输出格式：[价值投资分析报告，包含估值结果、安全边际百分比、买入建议价格区间]
+```
 
----
+**使用说明**：
+- 输出格式可根据需要修改
 
-## 🚫 Anti-Rationalization Table `[v3新增]`
+## 🧪 Self-Play 测试用例
 
-> 来源：addyosmani/agent-skills 的核心创新
-
-| Agent 常见借口 | 反驳 |
-|--------------|------|
-| ""这次不一样"" | "每次泡沫都说这次不一样，这次也一样" |
-| ""先满仓再说"" | "满仓=零容错，一个回调就是灾难" |
-| ""跌了就补仓"" | "越补越套是亏损扩大的主因" |
-| ""长期持有就行"" | "长期持有不等于不做仓位管理" |
-| ""这次消息是利好"" | "消息面驱动的交易成功率低于掷硬币" |
-
----
-
-## 🛡️ Three-Tier Boundaries `[
+| # | 场景 | 输入 | 预期输出 | 验证点 |
+|---|------|------|----------|--------|
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

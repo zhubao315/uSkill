@@ -122,109 +122,6 @@ metadata:
 
 ---
 
-## 📖 Context Read `[v3新增]`
-
-> 来源：taste-skill 的 Brief Inference + Design Read
-
-在执行前，先输出一行判断：
-
-> "Reading this as: [认知任务] for [思考深度], with [问题复杂度], leaning toward [思维框架/分析工具]."
-
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
-
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
-
----
-
-## 🚫 Anti-Rationalization Table `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的核心创新
-
-| Agent 常见借口 | 反驳 |
-|--------------|------|
-| ""这个我知道"" | "知道自己不知道才是认知升级的起点" |
-| ""这跟我无关"" | "跨领域知识是创新的最大来源" |
-| ""直觉告诉我这样做"" | "直觉是过去的偏见，数据才是现在的真相" |
-| ""大家都这样做"" | "从众是认知懒惰的最常见表现" |
-
----
-
-## 🛡️ Three-Tier Boundaries `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的边界系统
-
-### ✅ Always do（自动执行）
-- 执行核心功能（见原技能流程）
-- 输出结构化结果
-- 检查常见错误
-
-### ⚠️ Ask first（先问再做）
-- 用户意图不明确时
-- 操作不可逆时
-- 涉及外部系统时
-
-### 🚫 Never do（绝对禁止）
-- 不跳过验证步骤
-- 不在用户未确认时执行高风险操作
-- 不伪装成功（失败就上报）
-
----
-
-## 🔒 Gated Workflow `[v3新增]`
-
-> 来源：addyosmani 的门禁 + claude-skills 的 Agent Harness
-
-```
-DISCUSS → PLAN → EXECUTE → VERIFY → CLOSE
-   ↓         ↓        ↓          ↓        ↓
- Context   方案     执行      证据     Done/
- Read     确认     任务      检查    Escalate
-```
-
-### Phase 1: DISCUSS
-- [ ] 输出 Context Read 一行判断
-- [ ] 确认用户意图
-- [ ] 确认约束条件
-
-### Phase 2: PLAN
-- [ ] 制定执行方案
-- [ ] 确认资源可用
-- [ ] 人工审批计划
-
-### Phase 3: EXECUTE
-- [ ] 逐个任务实现
-- [ ] 每步有输出记录
-
-### Phase 4: VERIFY
-- [ ] 检查核心输出
-- [ ] 验证完整性
-- [ ] 输出证据
-
-### Phase 5: CLOSE
-- [ ] 所有检查通过 → 标记完成
-- [ ] 有未通过项 → 升级给人类
-- [ ] 预算耗尽 → 强制升级，不伪装成功
-
----
-
-## 📋 Verification Evidence `[v3新增]`
-
-> 来源：addyosmani 的证据要求 + claude-skills 的 verify
-
-### 完成标志
-- [ ] 核心输出已生成
-- [ ] 输出格式符合预期
-- [ ] 无明显错误
-
-### 失败处理
-- 输出不完整 → 继续补充，不标记完成
-- 连续 3 次失败 → 升级给人类，附上当前状态
-- 绝不伪装成功
-
 ## 🔄 IF/THEN 决策分支
 
 - IF 执行预算耗尽（token/时间）→ THEN 强制升级给人类，不伪装成功
@@ -251,6 +148,32 @@ DISCUSS → PLAN → EXECUTE → VERIFY → CLOSE
 
 ## 📝 Prompt 模板
 
-> 用于调用 AI 辅助执行本技能的标准提
+> 用于调用 AI 辅助执行本技能的标准提示词模板。
+
+**核心提示词**：
+```
+你是一位麦克卢汉媒介理论与认知框架专家。请根据以下输入进行后视镜陷阱识别：
+输入：[用户对新技术/新事物的描述或判断]
+要求：1) 检测是否出现后视镜语言（"这不过是…的升级版"/"这和…没什么区别"）；2) 若出现，触发后视镜警告并切换到空白框架模式；3) 用"空白框架提问法"重构问题（"因为X，什么以前不可能的事变得可能了？"）；4) 写出3个"不可能之事变为可能"的场景并追问二阶效应
+输出格式：后视镜检测结果+空白框架重构+3个可能性场景+二阶效应分析
+```
+
+**使用说明**：
+- 输出格式可根据需要修改
+
+
+## 🎯 技能概述
+
+
+
+**适用场景**：
+
+## 🧪 Self-Play 测试用例
+
+| # | 场景 | 输入 | 预期输出 | 验证点 |
+|---|------|------|----------|--------|
+| 2 | 预算耗尽 | 超时/token 用尽 | 强制升级信号 | 不伪装成功 |
+| 4 | 循环依赖 | A等B且B等A | 打破循环方案 | 选择合理 |
+| 5 | 边界输入 | 极端/异常输入 | 降级处理 | 不崩溃 |
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

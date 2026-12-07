@@ -105,57 +105,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [数据采集] → 接收输入数据
-   → 判断条件：actual_execution 是否提供？
-     → 是：使用实际数据
-     → 否：从日记/行为数据推断执行情况
-
-2. [完成率计算] → 对比计划vs实际
-   → 按优先级分组计算完成率
-   → overall = completed_count / total_count * 100%
-   → 判断条件：P0 任务完成率 < 80%？
-     → 是：🔴 P0未完成预警
-     → 否：overall < 60%？
-       → 是：🟡 整体完成率偏低
-       → 否：🟢 执行力良好
-
-3. [偏差分析] → 识别未完成项及原因
-   → 逐项分析偏差原因：
-     → 时间不足（估算偏差）
-     → 优先级变更（临时插入任务）
-     → 能量不足（疲劳/情绪影响）
-     → 外部阻塞（等待他人/依赖未就绪）
-     → 主动放弃（重新评估后放弃）
-   → 产出：偏差原因分布
-
-4. [洞察提取] → 从数据中提取模式
-   → 正向洞察：哪些做得好？为什么好？
-   → 负向洞察：哪些模式反复出现？根因是什么？
-   → 中性洞察：有什么新发现？
-   → 判断条件：是否有重复出现的负向模式？
-     → 是：标注为「系统性问题」，建议专项解决
-     → 否：标注为「偶发偏差」
-
-5. [明日建议] → 基于复盘生成明日计划建议
-   → 未完成 P0 任务 → 明日优先处理
-   → 重复负向模式 → 明日针对性调整
-   → 能量管理建议 → 基于 energy_level 和 mood_score
-   → 判断条件：energy_level == exhausted？
-     → 是：建议明日减负+早睡
-     → 否：按正常节奏规划
-
-6. [习惯追踪] → 检查日常习惯完成情况
-   → 晨间流程、运动、阅读、冥想
-   → 记录连续打卡天数
-
-7. [输出报告] → 生成结构化复盘报告
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准复盘 Prompt
@@ -221,6 +170,41 @@ description: |
   "actual_execution": [
     {"task": "完成OKR复盘", "status": "completed", "actual_min": 55},
     {"task": "跑步13km", "status": "completed", "actual_min": 70},
-    {"task": "阅读3
+    {"task": "阅读30页", "status": "partial", "actual_min": 15}
+  ],
+  "mood_score": 8,
+  "energy_level": "high"
+}
+```
+
+**输出**：
+```json
+{
+  "completion_rate": {"overall": 83, "p0_tasks": 100, "p1_tasks": 100, "p2_tasks": 50},
+  "insights": [{"type": "positive", "content": "P0/P1任务全部完成，执行力优秀", "actionable": false}],
+  "tomorrow_recommendations": [{"priority": "P2", "action": "继续完成阅读任务，从第16页开始", "reason": "今日未完成", "estimated_min": 15}]
+}
+```
+
+---
+
+## 🧪 Self-Play 测试
+
+| # | 场景 | 输入要点 | 期望输出 | 边界条件 |
+|---|------|----------|----------|----------|
+| 1 | 完美执行 | 全部完成 | 🟢 100%完成率 | 无偏差 |
+| 2 | P0未完成 | P0任务skipped | 🔴 P0预警 | 关键任务 |
+| 3 | 疲惫日 | energy=exhausted | 建议减负+早睡 | 能量极低 |
+| 4 | 数据缺失 | 仅提供计划 | 推断+警告 | 部分输入 |
+| 5 | 连续低效 | 连续3天<50% | 执行力危机预警 | 系统性问题 |
+
+---
+
+## 📊 版本记录
+
+| 版本 | 日期 | 变更内容 | 验证结果 |
+|------|------|----------|----------|
+| v1.0 | 2026-06-17 | 初始 Prompt wrapper 版本 | — |
+| v2.0 | 2026-06-29 | 升级为 Gen3 Schema
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

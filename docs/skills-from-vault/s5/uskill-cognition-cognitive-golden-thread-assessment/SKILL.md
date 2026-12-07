@@ -186,6 +186,6 @@ metadata:
 
 ---
 
-## 📖 Context R
+## 🔄 IF/THEN 决
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

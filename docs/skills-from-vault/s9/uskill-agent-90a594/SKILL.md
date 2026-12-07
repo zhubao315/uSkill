@@ -179,68 +179,58 @@ metadata:
 
 ---
 
-## 📖 Context Read `[v3新增]`
+## 🔄 IF/THEN 决策分支
 
-> 来源：taste-skill 的 Brief Inference + Design Read
+- IF 执行预算耗尽（token/时间）→ THEN 强制升级给人类，不伪装成功
+- IF 输入数据质量不足以支撑决策 → THEN 转交人工判断，输出不确定性说明
+- IF 检测到循环依赖（A 等 B，B 等 A）→ THEN 打破循环，选择一方先执行
+- ELSE（所有检查通过）→ THEN 输出结果 + 验证证据
 
-在执行前，先输出一行判断：
 
-> "Reading this as: [健康任务] for [身体状况], with [生活方式], leaning toward [干预方案]."
 
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
+## 📥 输入 Schema
 
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|:----:|------|
+| input_data | string | ✅ | 核心输入数据 |
+| context | string | ❌ | 上下文信息 |
 
----
+## 📤 输出 Schema
 
-## 🚫 Anti-Rationalization Table `[v3新增]`
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| result | string | 分析结果 |
+| confidence | number | 置信度 |
 
-> 来源：addyosmani/agent-skills 的核心创新
 
-| Agent 常见借口 | 反驳 |
-|--------------|------|
-| ""偶尔熬夜没关系"" | "偶尔=经常的开始" |
-| ""年轻扛得住"" | "年轻时透支的，中年后加倍还" |
-| ""吃保健品就行了"" | "保健品≠健康饮食+运动" |
+## 📝 Prompt 模板
 
----
+> 用于调用 AI 辅助执行本技能的标准提示词模板。
 
-## 🛡️ Three-Tier Boundaries `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的边界系统
-
-### ✅ Always do（自动执行）
-- 执行核心功能（见原技能流程）
-- 输出结构化结果
-- 检查常见错误
-
-### ⚠️ Ask first（先问再做）
-- 用户意图不明确时
-- 操作不可逆时
-- 涉及外部系统时
-
-### 🚫 Never do（绝对禁止）
-- 不跳过验证步骤
-- 不在用户未确认时执行高风险操作
-- 不伪装成功（失败就上报）
-
----
-
-## 🔒 Gated Workflow `[v3新增]`
-
-> 来源：addyosmani 的门禁 + claude-skills 的 Agent Harness
-
+**核心提示词**：
 ```
-DISCUSS → PLAN → EXECUTE → VERIFY → CLOSE
-   ↓         ↓        ↓          ↓        ↓
- Context   方案     执行      证据     Done/
- Read     确认     任务      检查    Escalate
+你是一位长寿科技与人生规划专家。请根据以下输入制定长寿逃逸速度人生规划：
+输入：[当前年龄、健康状态、家族史、职业赛道、资源预算]
+要求：1) 判断当前处于哪个阶段（筑墙期25-40/接管期40-50/逆转期50-60/逃逸期60-70/享受期70+）；2) 制定阶段化健康资本部署计划；3) 设计健康+财富+认知的三角复利分配；4) 评估候选抗衰技术的接入时机（临床数据规模/副作用可逆性/个人临界点）
+输出格式：阶段化路线图+三角复利分配模型+技术接入决策矩阵
 ```
 
-### Phase 1
+**使用说明**：
+- 输出格式可根据需要修改
+
+
+## 🎯 技能概述
+
+
+
+**适用场景**：
+
+## 🧪 Self-Play 测试用例
+
+| # | 场景 | 输入 | 预期输出 | 验证点 |
+|---|------|------|----------|--------|
+| 2 | 预算耗尽 | 超时/token 用尽 | 强制升级信号 | 不伪装成功 |
+| 4 | 循环依赖 | A等B且B等A | 打破循环方案 | 选择合理 |
+| 5 | 边界输入 | 极端/异常输入 | 降级处理 | 不崩溃 |
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

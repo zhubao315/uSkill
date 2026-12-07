@@ -58,41 +58,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [链接扫描] → 扫描各模块间 wikilink
-   → 扫描范围：Daily Loop↔专项、审计↔Daily、财务↔知识蒸馏、身心↔关系
-   → IF 模块目录不存在 → 跳过该模块 + 标注"缺失"
-   → IF 给定 changed_doc → 仅做增量扫描，省去全局遍历
-
-2. [密度计算] → 计算链接密度
-   → 密度 = 链接数 / 词条数
-   → 目标密度 ≥ 2
-   → IF 密度 < 1 → 标注"链接严重不足"，优先处理
-
-3. [孤立识别] → 识别孤立词条
-   → 标准：外部链接数 = 0
-   → IF 孤立率 > 10% → 标注"知识孤岛风险"
-   → IF 孤立率 ≤ 5% → 标注"连通健康"
-
-4. [状态同步检测] → 检查 changed_doc 的下游是否需更新
-   → 判断条件：变更是否影响被引用方的语义？
-     → 是：标注"需同步"，列出下游文档
-     → 否：标注"无需同步"
-
-5. [联动建议] → 生成链接/同步建议
-   → 孤立词条 → 建议链接到相关词条
-   → 密度低 → 建议增加交叉引用
-   → THEN 输出具体链接建议（含目标词条名）
-
-6. [质量自检] → 验证检查结果
-   → IF 任一核心循环未被扫描 → 标注"覆盖不全"
-   → THEN 输出链接密度 + 孤立列表 + 待同步项 + 建议
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准联动 Prompt
@@ -243,16 +208,5 @@ description: |
 
 
 ---
-
-## 📖 Context Read `[v3新增]`
-
-> 来源：taste-skill 的 Brief Inference + Design Read
-
-在执行前，先输出一行判断：
-
-> "Reading this as: [认知任务] for [思考深度], with [问题复杂度], leaning toward [思维框架/分析工具]."
-
-### 信号读取
-1. **任务类型
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

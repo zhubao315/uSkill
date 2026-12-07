@@ -11,216 +11,93 @@ metadata:
 
 # Agent架构设计
 
-description: |
-  当用户需要设计 Agent 系统架构（规划、记忆、工具使用、多 Agent 协作）时使用此 Skill。
-  触发词包括：'Agent架构'、'智能体设计'、'Agent系统'、'多Agent'、'Agent协作'、'规划模块'。
-  当用户需要"构建 AI Agent"、"设计自主系统"、"多智能体协作"时，
-  即使未直接说"Agent架构"，也应使用此 Skill。
-  不适用于简单的 LLM API 调用。遇到复杂 Agent 系统设计时优先使用。
+> 边界：本卡只管「单 Agent 拓扑选型 + 运行时预算」，不管多 Agent 组织设计（→ [[Claude官方多智能体模式-Advisor与Orchestrator]]）与工具协议细节（→ [[MCP协议与AI Agent工具生态]]）。
 
----
+## 1. 模式选择：先数步数，再谈架构
 
-# uSkill-902: Agent架构设计
+| 判据 | 阈值 | 选型 | 理由 |
+|---|---|---|---|
+| 工具调用步数 | ≤ 5 步 | ReAct | 规划开销 > 收益 |
+| 工具调用步数 | 6–20 步且有依赖 | Plan-and-Execute | 先出 DAG，再逐步执行 |
+| 并行子任务 | ≥ 2 个互不依赖 | Orchestrator-Worker | 墙钟时间按 max(子任务) 而非 sum |
+| 输出质量门 | 有明确验收标准 | Reflection（最多 3 轮） | 每轮 +1 次 LLM 调用，成本 ×2 |
+| 需要多种专业视角 | ≥ 2 个领域 | Multi-Agent | 单上下文装不下两套规则 |
 
-## 🎯 目标
+反例：3 步以内的检索问答上多 Agent，延迟从 2s 涨到 9s，成功率不变——[[Agent架构设计模式]] 已记录同类误判。
 
-> 设计可扩展、可靠的 Agent 系统架构，涵盖规划、记忆、工具使用和多 Agent 协作。
+## 2. 输入契约（5 字段）
 
-**核心价值**：从单次 LLM 调用到自主执行系统，让 AI 能处理复杂、多步骤任务。
+- `task`：一句话目标 + 可验证完成条件（例：产出含 5 条带 URL 证据的对比表）。
+- `tools`：工具清单，每项含 `name` / JSON Schema / 超时 / 是否幂等。
+- `budget`：`max_steps`（默认 10）、`max_tokens`（默认 60k）、`max_usd`（默认 0.30）、`deadline_s`（默认 120）。
+- `memory_scope`：`none` / `session` / `longterm`，默认 `session`。
+- `risk_level`：`low` / `medium` / `high`；`high` 时任何写操作必须人工确认。
 
-**适用场景**：
-- 自动化工作流 Agent
-- 多步骤任务执行系统
-- 人机协作系统
-- 多 Agent 协作平台
-- 自主决策系统
+## 3. 运行时骨架（可执行伪代码）
 
----
-
-## 📥 输入
-
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
-|------|------|:----:|--------|------|
-| `agent_type` | `enum` | ✅ | — | `single` / `multi` / `hierarchical` / `swarm` |
-| `task_domain` | `string` | ✅ | — | Agent 要处理的任务领域 |
-| `capabilities` | `array` | ✅ | — | 需要的能力列表 |
-| `constraints` | `object` | ❌ | — | `{latency, cost, safety, scalability}` |
-| `existing_system` | `object` | ❌ | — | 已有系统信息 |
-
-**输入约束**：
-- `capabilities` 必须明确列出工具和接口需求
-- `constraints.safety` 必须定义权限边界
-- `agent_type=multi` 时必须定义通信协议
-
----
-
-## 📤 输出
-
-### 标准输出
-
-```json
-{
-  "status": "success",
-  "summary": "string — 一句话总结架构方案",
-  "agent_id": "AG-YYYY-MMDD-NNN",
-
-  "architecture": {
-    "topology": "string",
-    "components": [
-      {
-        "name": "string",
-        "type": "string",
-        "responsibility": "string",
-        "interfaces": ["string"]
-      }
-    ],
-    "data_flow": "string",
-    "communication_protocol": "string"
-  },
-
-  "planning": {
-    "decomposition_strategy": "string",
-    "plan_representation": "string",
-    "replanning_trigger": "string",
-    "failure_recovery": "string"
-  },
-
-  "memory": {
-    "short_term": {
-      "type": "string",
-      "capacity": "string",
-      "eviction_policy": "string"
-    },
-    "long_term": {
-      "type": "string",
-      "storage": "string",
-      "retrieval": "string"
-    },
-    "shared_memory": "string"
-  },
-
-  "tool_use": {
-    "registry": [
-      {
-        "name": "string",
-        "purpose": "string",
-        "input_schema": "object",
-        "safety_level": "low|medium|high"
-      }
-    ],
-    "execution_sandbox": "string",
-    "error_handling": "string"
-  },
-
-  "multi_agent": {
-    "coordination_pattern": "string",
-    "conflict_resolution": "string",
-    "load_balancing": "string",
-    "deadlock_prevention": "string"
-  },
-
-  "safety": {
-    "permission_model": "string",
-    "audit_logging": "string",
-    "human_in_the_loop": "string",
-    "emergency_stop": "string"
-  },
-
-  "evaluation": {
-    "metrics": ["string"],
-    "benchmarks": ["string"],
-    "monitoring": "string"
-  },
-
-  "metadata": {
-    "execution_time": "string",
-    "self_play_score": "number",
-    "version": "1.0.0"
-  }
-}
+```python
+def run(task, tools, budget):
+    ctx = [system_prompt, task]
+    for step in range(budget.max_steps):
+        msg = llm.chat(ctx, tools=tools.schema(), temperature=0.2)
+        if msg.tool_calls:
+            for call in msg.tool_calls:
+                if not tools.allows(call.name):          # 白名单，防工具幻觉
+                    ctx.append(tool_error(call, "TOOL_NOT_ALLOWED")); continue
+                result = tools.call(call, timeout=30, retries=2)
+                ctx.append(tool_result(call.id, truncate(result, 4000)))
+        else:
+            return msg.content
+        if tokens(ctx) > budget.max_tokens * 0.7:      # 70% 触发压缩，不是 100%
+            ctx = compress(ctx, keep_last=6)
+    raise BudgetExceeded(f"steps={budget.max_steps}")
 ```
 
----
+关键数值：工具结果单条截断 4,000 tokens；历史保留最近 6 轮；上下文用到 70% 就压缩，留 30% 给下一轮工具返回。
 
-## 📋 执行步骤
+## 4. 工具设计 6 条硬规则
 
-### Step 1: 需求分析与拓扑选型
+1. 命名用 `动词_名词`：`search_web`、`create_issue`，不用 `tool1`。
+2. 描述 ≤ 1,024 字符，必须写清「什么时候不要用」。
+3. 参数全部 JSON Schema，枚举值穷举；禁止 `object` 裸类型。
+4. 写操作带 `idempotency_key`，服务端 24h 去重。
+5. 超时 30s、重试 2 次、指数退避 1s/2s；第 3 次失败返回结构化错误而非抛异常。
+6. 单次返回 ≤ 4,000 tokens，超出分页并给 `next_cursor`。
 
-- **输入**：`agent_type`, `task_domain`, `capabilities`
-- **动作**：
-  1. 分析任务复杂度和领域特征
-  2. 评估单 Agent vs 多 Agent 的适用性
-  3. 选择合适的系统拓扑
-- **输出**：`architecture.topology`
-- **分支条件**：
-  - IF 任务可独立完成 → 单 Agent 架构
-  - IF 任务需要分工协作 → 多 Agent 架构
-  - IF 任务有层级关系 → 层级式架构
-  - IF 需要高度并行 → 蜂群架构
-  - ELSE → 从单 Agent 开始，按需扩展
-- **检查点**：✅ 应验证拓扑选择与任务规模匹配
+踩坑：工具描述写「执行代码」而不写沙箱边界，模型会把 `rm -rf` 也送进去——[[Agent沙箱深度对比与开源替代]] 有沙箱选型对照。
 
-### Step 2: 核心模块设计
+## 5. 记忆四层与容量
 
-- **输入**：选定的拓扑
-- **动作**：
-  1. 设计规划模块（任务分解与执行）
-  2. 设计记忆模块（短期/长期/共享）
-  3. 设计工具使用模块
-- **输出**：`planning`, `memory`, `tool_use`
-- **分支条件**：
-  - IF 任务步骤 > 5 → 增加中间验证点
-  - IF 需要跨会话记忆 → 增加强持久化
-  - IF 工具有副作用 → 增加沙箱和审批
-  - IF 数据量大 → 增加流式处理
-- **检查点**：✅ 应验证模块间接口清晰无歧义
+| 层 | 存储 | 容量 | 淘汰 |
+|---|---|---|---|
+| Working | 上下文窗口 | ≤ 70% window | 压缩摘要 |
+| Episodic | `runs/*.jsonl` | 90 天 | 按天归档 |
+| Semantic | 向量库 | 10 万 chunk 起 | 相似度 < 0.75 不回注 |
+| Procedural | 技能卡 `SKL-*` | 489 张 | 季度复审 |
 
-### Step 3: 多 Agent 协作设计
+长期记忆写入前必须过三问：是否可复用到 ≥ 3 个任务？是否含 PII？是否有时间戳与来源？三问缺一不写。
 
-- **输入**：`agent_type`, 核心模块设计
-- **动作**：
-  1. 定义 Agent 间通信协议
-  2. 设计协调模式
-  3. 实现冲突解决和死锁预防
-- **输出**：`multi_agent`
-- **分支条件**：
-  - IF Agent 间有共享资源 → 增加锁机制
-  - IF 任务有依赖关系 → 设计 DAG 调度
-  - IF 需要动态扩缩容 → 增加负载均衡
-  - IF 有竞争决策 → 设计投票或仲裁机制
-- **检查点**：✅ 应验证无死锁风险且通信可靠
+## 6. 失败模式与处置
 
-### Step 4: 安全与监控设计
+| 症状 | 根因 | 处置 |
+|---|---|---|
+| 同一工具连调 5 次 | 参数被模型改写漂移 | 锁定参数 + 回放上次成功参数 |
+| 第 8 步后质量骤降 | 上下文腐烂（context rot） | 触发压缩，重注入任务卡 |
+| 工具名不存在 | 工具幻觉 | 白名单校验 + 返回可用工具列表 |
+| 重复下单/重复发信 | 重试非幂等 | `idempotency_key` + 服务端去重 |
+| 死循环不收敛 | 无终止判据 | `max_steps=10` + 连续 2 轮无新信息即停 |
 
-- **输入**：所有前序设计
-- **动作**：
-  1. 设计权限模型
-  2. 实现审计日志
-  3. 设计人机协作点
-  4. 实现紧急停止机制
-- **输出**：`safety`, `evaluation`
-- **分支条件**：
-  - IF 涉及外部 API → 增加速率限制和重试
-  - IF 处理敏感数据 → 增加脱敏和访问控制
-  - IF 需要实时监控 → 增加 metrics 和告警
-  - ELSE → 标准安全措施
-- **检查点**：✅ 应验证安全措施覆盖所有高风险点
+## 7. 验收信号（可测）
 
-### Step 5: 评估与迭代规划
+- 任务成功率 ≥ 85%（30 条黄金用例，跑 3 次取均值）。
+- 工具调用成功率 ≥ 98%，`TOOL_NOT_ALLOWED` 占比 < 1%。
+- P95 端到端延迟 ≤ 15s；单任务成本 ≤ $0.30。
+- 预算超限必须显式报 `BudgetExceeded`，不允许静默截断。
 
-- **输入**：完整架构设计
-- **动作**：
-  1. 定义评估指标
-  2. 设计基准测试
-  3. 规划迭代路径
-- **输出**：`evaluation`
-- **检查点**：✅ 应验证评估指标可量化且可追踪
+## 8. 证据与延伸
 
----
-
-## ⚠️ 边界约束
-
-### 硬性约束（必须遵守）
-1. **不得**在无人类监督下执行高风险操作（发邮件、删除数
+- 模式对照与代码骨架：[[Agent架构设计模式]]、[[从零搭建一个Agent系统]]。
+- 术语边界（Harness / Scaffold / Agent）：[[Agent术语Glossary（Harness-Scaffold-Agent边界）]]。
+- 评测方法：[[Agent Eval（Agent 系统评测）]]；本库运行时契约见 `09-REFERENCE/93-脚本/agent_runtime.py`。
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

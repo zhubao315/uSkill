@@ -77,40 +77,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [数据采集] → 收集各子系统运行数据
-   → 知识库：总量、健康度、断链率、标签合规率
-   → Agent：覆盖率、执行成功率、人工干预率
-   → 循环工程：日完成率、异常次数
-
-2. [健康评估] → 为每个子系统打分（0-100）
-   → uSkill：数量×质量×复用率
-   → uWise：数量×关联密度×调用示例覆盖率
-   → uRead：数量×深度×产品化程度
-   → Agent：覆盖率×自动化率×准确率
-   → Loop：运行稳定性×日完成率×异常恢复率
-
-3. [瓶颈识别] → 找出制约系统的关键瓶颈
-   → 判断条件：哪个子系统分数最低？
-     → 是：标注为主要瓶颈
-     → 否：综合评估
-   → 判断条件：是否有子系统间依赖阻塞？
-     → 是：标注依赖瓶颈
-
-4. [优化建议] → 生成按优先级排序的优化建议
-   → P0：影响系统存续的瓶颈
-   → P1：影响效率的关键问题
-   → P2：锦上添花的改进
-
-5. [路线规划] → 生成下季度路线图
-   → 基于瓶颈识别结果
-   → 每个优化建议绑定具体时间
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准评估 Prompt
@@ -244,6 +210,22 @@ description: |
   - 相关领域出现重大变化
 
 **版本升级触发**：
-- 当新增 ≥3 种异常处理场景时，升级 minor 
+- 当新增 ≥3 种异常处理场景时，升级 minor 版本
+- 当核心方法论发生根本性变化时，升级 major 版本
+
+**废弃触发**：
+- 当所依赖的平台/工具停止维护时，标记为 deprecated
+- 当有更好的替代方案出现时，评估迁移
+
+---
+---
+
+*Agent可读性标记：search_keywords=[季度系统评估；系统健康度；架构审查]；context_triggers=[季度复盘；系统规划；架构优化]*
+
+
+---
+
+
+---
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

@@ -101,56 +101,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [数据采集] → 接收输入数据
-   → 判断条件：sleep_data 是否完整？
-     → 是：进入步骤2
-     → 否：输出警告，使用默认值降级处理
-
-2. [睡眠评估] → 计算睡眠质量分
-   → 规则：时长<6h → -20分；深睡<15% → -10分；REM<20% → -5分
-   → 规则：醒来次数>3 → -5分/次
-   → 计算公式：sleep_score = max(0, 100 - deductions)
-   → 判断条件：sleep_score < 60？
-     → 是：触发 🔴 睡眠预警
-     → 否：sleep_score < 75？→ 触发 🟡 睡眠关注 → 继续
-
-3. [运动负荷评估] → 计算运动恢复分
-   → 判断条件：exercise_data 是否提供？
-     → 是：计算训练负荷(TL)和恢复度
-     → 否：默认恢复度=80%（假设无额外消耗）
-   → 规则：连续2天高强度(TL>300) → 🔴 过训预警
-   → 规则：当日TL>400 → 🟡 高负荷关注
-   → 计算公式：exercise_score = 100 - (TL/5) - (consecutive_high*10)
-
-4. [专注力评估] → 计算专注效能分
-   → 判断条件：focus_data 是否提供？
-     → 是：计算专注时长/总工作时长比例
-     → 否：跳过此项，focus_score=70（默认中等）
-   → 规则：专注比例<40% → 🟡 专注力关注
-   → 规则：打断次数>10/小时 → 🔴 环境干扰预警
-
-5. [综合评估] → 计算生物算力总分
-   → 公式：total = sleep*0.35 + exercise*0.25 + focus*0.25 + recovery*0.15
-   → 判断条件：total < 50？
-     → 是：🔴 生物算力低谷，建议休息日
-     → 否：total < 70？→ 🟡 生物算力一般，建议调整
-     → 否：total ≥ 70？→ 🟢 生物算力良好，可正常执行计划
-
-6. [生成建议] → 基于评估结果生成优化建议
-   → 睡眠问题 → 建议早睡/减少屏幕/改善环境
-   → 运动问题 → 建议减量/休息/交叉训练
-   → 专注问题 → 建议番茄钟/降噪/任务拆分
-   → 综合低谷 → 建议强制休息日+早睡+轻度活动
-
-7. [输出报告] → 生成结构化生物算力报告
-   → 包含：状态总览 + 三维评分 + 预警列表 + 优化建议 + 训练调整
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 晨间评估 Prompt
@@ -199,6 +149,52 @@ description: |
 - [ ] sleep_data 字段完整性检查（duration_hours + quality_score）
 - [ ] 计算公式正确性验证（各维度分值范围 0-100）
 - [ ] 预警阈值合理性检查（红色<60，黄色<75）
-- [ ] 建议可执
+- [ ] 建议可执行性验证（每条建议有具体行动）
+- [ ] 训练调整逻辑合理性（低谷→休息，正常→维持）
+- [ ] 输出 JSON 格式合规性
+
+---
+
+## 💡 使用示例
+
+### 示例 1：正常状态评估
+
+**输入**：
+```json
+{
+  "sleep_data": {"duration_hours": 7.5, "quality_score": 82, "deep_pct": 18, "rem_pct": 22, "wake_count": 1},
+  "exercise_data": {"type": "run", "duration_min": 60, "tl": 180},
+  "focus_data": {"focus_ratio": 0.65, "interruptions_per_hour": 4},
+  "subjective_feeling": "normal"
+}
+```
+
+**输出**：
+```json
+{
+  "compute_score": {"total": 78, "sleep": 82, "exercise": 76, "focus": 75, "recovery": 80},
+  "alerts": [{"level": "green", "category": "overall", "message": "生物算力良好"}],
+  "training_adjustment": {"today_plan": "正常训练", "adjustment": "maintain"}
+}
+```
+
+### 示例 2：睡眠不足预警
+
+**输入**：
+```json
+{
+  "sleep_data": {"duration_hours": 5.0, "quality_score": 45, "deep_pct": 10, "rem_pct": 15, "wake_count": 4}
+}
+```
+
+**输出**：
+```json
+{
+  "compute_score": {"total": 48, "sleep": 35, "exercise": 70, "focus": 50, "recovery": 60},
+  "alerts": [
+    {"level": "red", "category": "sleep", "message": "睡眠严重不足(5h)，深睡比过低(10%)", "threshold": "≥7h", "current_value": "5h"},
+    {"level": "red", "category": "overall", "message": "生物算力低谷(48分)，建议强制休息"}
+  ],
+  "train
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

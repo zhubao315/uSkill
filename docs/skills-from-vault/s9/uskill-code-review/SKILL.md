@@ -47,41 +47,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [代码解析] → 提取结构、函数、类、导入
-   → 识别编程语言
-   → 提取代码复杂度指标
-
-2. [规范检查] → 基于 CONVENTIONS 检查
-   → 命名规范（变量/函数/类）
-   → 格式规范（缩进/空格/换行）
-   → 注释规范（函数注释/复杂逻辑注释）
-
-3. [缺陷检测] → 识别潜在问题
-   → 安全漏洞（SQL注入、XSS、硬编码密钥）
-   → 逻辑错误（空指针、越界、类型错误）
-   → 资源泄漏（未关闭连接、内存泄漏）
-
-4. [性能分析] → 评估性能风险
-   → 时间复杂度（O(n²)以上的循环）
-   → 空间复杂度（大数组/频繁创建对象）
-   → I/O效率（不必要的数据库查询）
-
-5. [测试覆盖] → 检查测试用例
-   → 是否有对应测试
-   → 边界条件是否覆盖
-
-6. [综合评分] → 0-10分 + 审查意见
-   → 9-10：优秀，可直接合并
-   → 7-8：良好，小修改后合并
-   → 5-6：一般，需修改后重新审查
-   → <5：较差，需大幅重构
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准审查 Prompt
@@ -251,52 +216,11 @@ def get_user(name):
 
 ---
 
-## 📖 Context Read `[v3新增]`
+## 🔄 IF/THEN 决策分支
 
-> 来源：taste-skill 的 Brief Inference + Design Read
-
-在执行前，先输出一行判断：
-
-> "Reading this as: [效率任务] for [工具熟悉度], with [时间约束], leaning toward [工具/方法]."
-
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
-
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
-
----
-
-## 🚫 Anti-Rationalization Table `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的核心创新
-
-| Agent 常见借口 | 反驳 |
-|--------------|------|
-| ""以后再优化流程"" | "以后不会来，现在就做" |
-| ""手动操作更快"" | "手动=不可重复=不可审计" |
-| ""这个工具太复杂了"" | "复杂是暂时的，低效是永久的" |
-
----
-
-## 🛡️ Three-Tier Boundaries `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的边界系统
-
-### ✅ Always do（自动执行）
-- 执行核心功能（见原技能流程）
-- 输出结构化结果
-- 检查常见错误
-
-### ⚠️ Ask first（先问再做）
-- 用户意图不明确时
-- 操作不可逆时
-- 涉及外部系统时
-
-### 🚫 Never do（绝对禁止）
-- 不跳过验证步骤
--
+- IF 输入数据质量不足以支撑自动化决策 → THEN 转交人工判断，输出不确定性说明
+- IF 执行过程中遇到未预期的异常 → THEN 记录异常 + 降级处理 + 升级给人类
+- IF 输出结果置信度 < 0.6 → THEN 标记低置信度 + 要求人工验证
+- ELSE（所有检查通过）→ THEN 输出结果 + 验证证据
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

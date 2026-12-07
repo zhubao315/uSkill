@@ -46,36 +46,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [邮件解析] → 接收邮件列表，提取关键信息
-   → 发件人、主题、内容摘要、附件、时间
-
-2. [优先级分类] → 按规则分为P0-P3
-   → P0（紧急）：客户投诉、系统故障、法律通知
-   → P1（重要）：上级指令、项目更新、会议邀请
-   → P2（普通）：内部通知、周报提醒、日常沟通
-   → P3（可忽略）：订阅邮件、广告、群发通知
-   → 判断条件：是否涉及法律/合同？
-     → 是：必须人工处理
-     → 否：按规则分类
-
-3. [处理建议] → 为每封邮件生成具体处理建议
-   → P0：立即回复或电话确认
-   → P1：今日内处理
-   → P2：本周内处理
-   → P3：可批量删除或归档
-
-4. [人工标注] → 标注需人工处理的邮件
-   → 法律/合同类 → 标注原因
-   → 敏感内容 → 标注风险
-
-5. [输出报告] → 生成结构化分类报告
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准处理 Prompt
@@ -241,41 +211,5 @@ description: |
 
 
 ---
-
-## 📖 Context Read `[v3新增]`
-
-> 来源：taste-skill 的 Brief Inference + Design Read
-
-在执行前，先输出一行判断：
-
-> "Reading this as: [效率任务] for [工具熟悉度], with [时间约束], leaning toward [工具/方法]."
-
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
-
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
-
----
-
-## 🚫 Anti-Rationalization Table `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的核心创新
-
-| Agent 常见借口 | 反驳 |
-|--------------|------|
-| ""以后再优化流程"" | "以后不会来，现在就做" |
-| ""手动操作更快"" | "手动=不可重复=不可审计" |
-| ""这个工具太复杂了"" | "复杂是暂时的，低效是永久的" |
-
----
-
-## 🛡️ Three-Tier Boundaries `[v3新增]`
-
-> 来源：addyosmani/agent-skills 的边界系统
-
-### ✅ Alwa
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

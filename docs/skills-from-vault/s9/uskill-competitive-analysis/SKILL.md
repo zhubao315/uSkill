@@ -116,58 +116,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [竞品识别] → 识别3-8个核心竞品
-   → 直接竞品：同赛道、同模式、同用户群
-   → 间接竞品：不同模式但解决同一问题
-   → 潜在替代品：可能降维打击的新进入者
-   → 判断条件：known_competitors 是否提供？
-     → 是：以此为基础扩展
-     → 否：基于领域知识自动识别
-   → 判断条件：识别数量 < analysis_depth要求？
-     → 是：继续扩展识别
-     → 否：进入步骤2
-
-2. [竞品画像] → 每个竞品深度分析
-   → 定位：核心价值主张、目标用户
-   → 优势：技术壁垒、品牌、渠道、资金
-   → 劣势：短板、用户投诉、增长瓶颈
-   → 定价：价格策略、免费/付费模式
-   → 用户评价：应用商店评分、核心好评/差评
-
-3. [功能对比矩阵] → 构建结构化对比表
-   → 识别核心功能维度（must/should/nice分级）
-   → 逐功能对比各竞品
-   → 标注差异化机会点
-
-4. [SWOT分析] → 面向我方的竞争定位
-   → S: 我方相对竞品的优势
-   → W: 我方相对竞品的劣势
-   → O: 市场中未被满足的机会
-   → T: 竞品可能的威胁（如降价、新功能）
-   → 判断条件：our_position 是否提供？
-     → 是：基于我方定位做SWOT
-     → 否：做通用市场SWOT
-
-5. [差异化策略] → 生成竞争策略
-   → 进攻策略：找到竞品薄弱点，集中突破
-   → 防御策略：巩固我方优势，防止被蚕食
-   → 利基策略：找到未被服务的细分市场
-   → 判断条件：我方份额 < 20%？
-     → 是：建议利基/进攻策略
-     → 否：建议防御+差异化策略
-
-6. [行动建议] → 生成可执行的行动清单
-   → 按优先级排序
-   → 每条有明确截止日期
-
-7. [输出报告] → 生成结构化竞品分析报告
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准竞品分析 Prompt
@@ -235,6 +183,35 @@ description: |
 **输出**：
 ```json
 {
-  "market_landscape": {"to
+  "market_landscape": {"total_players": 12, "segmentation": [{"segment": "IDE集成型", "players": ["GitHub Copilot", "Cursor", "Codeium"], "growth_trend": "growing"}]},
+  "competitor_profiles": [
+    {"name": "GitHub Copilot", "strengths": ["生态整合", "代码补全准确率高"], "weaknesses": ["价格高", "隐私担忧"], "threat_level": "high"}
+  ],
+  "differentiation_strategies": [
+    {"type": "niche", "strategy": "聚焦中国市场+私有化部署", "rationale": "竞品普遍不支持国内私有化"}
+  ]
+}
+```
+
+---
+
+## 🧪 Self-Play 测试
+
+| # | 场景 | 输入要点 | 期望输出 | 边界条件 |
+|---|------|----------|----------|----------|
+| 1 | 标准分析 | 5家竞品 | 完整SWOT+矩阵 | 正常输入 |
+| 2 | 竞品未知 | 无known_competitors | 自动识别+分析 | 无先验信息 |
+| 3 | 领域模糊 | "AI" | 请求缩小范围 | 过于宽泛 |
+| 4 | 深度分析 | deep+our_position | 差异化策略 | 完整输入 |
+| 5 | 新兴领域 | 竞品很少 | 替代品分析 | 竞品不足 |
+
+---
+
+## 📊 版本记录
+
+| 版本 | 日期 | 变更内容 | 验证结果 |
+|------|------|----------|----------|
+| v1.0 | 2026-06-17 | 初始版本（81行，结构较好） | — |
+| v2.0 | 2026-06-
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

@@ -72,44 +72,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [内容解析] → 提取核心概念
-   → 判断条件：content 是否包含明确概念？
-     → 是：提取概念名称
-     → 否：请求补充内容
-
-2. [概念定义] → 用一句话精确定义
-   → 规则：不超过50字，必须包含核心内涵
-   → 规则：避免循环定义（用概念A定义概念B再用B定义A）
-
-3. [要点提炼] → 提取3-5个核心要点
-   → 规则：每个要点一句话
-   → 规则：按重要性排序
-
-4. [场景标注] → 标注2-3个应用场景
-   → 规则：场景必须具体可执行
-   → 判断条件：能否给出具体操作步骤？
-     → 是：标注为应用场景
-     → 否：仅作为说明，不作为场景
-
-5. [关联建立] → 关联已有词条
-   → 规则：至少关联2个已有词条
-   → 优先关联同领域词条
-   → 检查：关联词条是否存在？→ 存在则链接，不存在则标注
-
-6. [格式生成] → 生成标准 uWise 词条
-   → Frontmatter: title/created/updated/tags
-   → 7-section 结构：核心定义/关键要点/详细说明/关联知识/参考资料/个人理解/元数据
-
-7. [来源标注] → 确保来源可追溯
-   → 规则：100%标注来源
-   → 格式：来源文件路径或书籍名称
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准录入 Prompt
@@ -257,6 +219,21 @@ description: |
 
 **版本升级触发**：
 - 当新增 ≥3 种异常处理场景时，升级 minor 版本
--
+- 当核心方法论发生根本性变化时，升级 major 版本
+
+**废弃触发**：
+- 当所依赖的平台/工具停止维护时，标记为 deprecated
+- 当有更好的替代方案出现时，评估迁移
+
+---
+---
+
+*Agent可读性标记：search_keywords=[知识词条录入；uWise录入；知识标准化]；context_triggers=[知识管理；词条创建；概念提炼]*
+
+
+---
+
+
+---
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

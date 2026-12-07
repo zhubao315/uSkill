@@ -11,222 +11,86 @@ metadata:
 
 # RAG优化
 
-description: |
-  当用户需要优化 RAG（检索增强生成）系统时使用此 Skill。
-  触发词包括：'RAG'、'检索增强'、'向量数据库'、'Chunk'、'Embedding'、'语义检索'。
-  当用户提到"检索不准"、"回答不相关"、"幻觉严重"、"知识库查询"时，
-  即使未直接说"RAG优化"，也应使用此 Skill。
-  不适用于简单的关键词搜索。遇到语义检索和知识增强生成时优先使用。
+> 边界：本卡管「检索链路调优」，不管模型微调（→ [[LoRA-QLoRA-全参数微调对比决策树]]）与知识库运营流程。
 
----
+## 1. 先定位瓶颈，再调参
 
-# uSkill-903: RAG优化
+RAG 的失败只有四类，顺序不能反：
 
-## 🎯 目标
+| 症状 | 先查 | 判据 | 对应手段 |
+|---|---|---|---|
+| 召回为空 | 分块 & 查询 | Recall@20 < 0.7 | 语义分块、HyDE、多查询 |
+| 召回有但排后 | 排序 | MRR < 0.6 | 混合检索 + 重排 |
+| 答案跑题 | 上下文噪声 | 上下文相关句占比 < 30% | 上下文压缩、句子过滤 |
+| 答案编造 | 生成约束 | Faithfulness < 0.85 | 强制引用、温度 0、拒答兜底 |
 
-> 优化 RAG 系统的检索质量、生成忠实度和整体性能，构建可靠的知识增强 AI 系统。
+不测 Recall 就直接换向量库，是本领域最常见的无效优化。
 
-**核心价值**：让 AI 基于准确的知识回答问题，减少幻觉，提升可信度。
+## 2. 分块参数（中文语料实测起点）
 
-**适用场景**：
-- 企业知识库问答系统
-- 文档智能检索
-- 客服知识辅助
-- 技术文档查询
-- 研究文献分析
+- chunk 256–512 tokens，overlap 10%–15%；低于 128 会丢主语，高于 1024 稀释相似度。
+- 按结构切：Markdown 先按 `##` 切，再按段落；代码按函数切，不按行切。
+- 每块头部拼 50–80 字上下文摘要（contextual retrieval），Recall 通常 +10–20%。
+- 表格整块保留，禁止跨行切断；单表 > 2,000 tokens 时按行分组并重复表头。
+- 元数据必带：`source_path`、`heading`、`updated_at`、`chunk_index`，用于引用与去重。
 
----
+## 3. 检索：混合 + 重排是标配
 
-## 📥 输入
-
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
-|------|------|:----:|--------|------|
-| `document_source` | `string` | ✅ | — | 知识来源描述 |
-| `query_type` | `enum` | ❌ | `factual` | `factual` / `analytical` / `comparative` / `generative` |
-| `current_issues` | `array` | ❌ | `[]` | 当前系统存在的问题 |
-| `performance_target` | `object` | ❌ | — | `{accuracy, latency, cost}` |
-| `tech_stack` | `object` | ❌ | — | `{embedding_model, vector_db, llm}` |
-
-**输入约束**：
-- `document_source` 应明确文档类型、数量、更新频率
-- `current_issues` 应具体描述问题现象
-- `tech_stack` 应列出实际使用的技术
-
----
-
-## 📤 输出
-
-### 标准输出
-
-```json
-{
-  "status": "success",
-  "summary": "string — 一句话总结 RAG 优化方案",
-  "rag_id": "RG-YYYY-MMDD-NNN",
-
-  "ingestion": {
-    "chunking_strategy": {
-      "method": "string",
-      "chunk_size": "number",
-      "overlap": "number",
-      "separators": ["string"],
-      "rationale": "string"
-    },
-    "preprocessing": ["string"],
-    "metadata_enrichment": ["string"]
-  },
-
-  "indexing": {
-    "embedding_model": "string",
-    "index_type": "string",
-    "dimensions": "number",
-    "optimization": ["string"]
-  },
-
-  "retrieval": {
-    "strategy": "string",
-    "top_k": "number",
-    "similarity_threshold": "number",
-    "reranking": "string",
-    "hybrid_search": "string"
-  },
-
-  "generation": {
-    "prompt_template": "string",
-    "context_window": "string",
-    "faithfulness_check": "string",
-    "citation_strategy": "string"
-  },
-
-  "evaluation": {
-    "metrics": [
-      {
-        "name": "string",
-        "target": "string",
-        "measurement_method": "string"
-      }
-    ],
-    "test_dataset": "string",
-    "ablation_plan": ["string"]
-  },
-
-  "optimization": {
-    "performance": ["string"],
-    "cost": ["string"],
-    "scalability": ["string"]
-  },
-
-  "metadata": {
-    "execution_time": "string",
-    "self_play_score": "number",
-    "version": "1.0.0"
-  }
-}
+```python
+def retrieve(query, k=5):
+    vec = index.search(embed(query), top_k=50)
+    lex = bm25.search(query, top_k=50)
+    fused = rrf([vec, lex], k=60)[:50]        # RRF 平滑参数 k=60
+    return rerank(query, fused, top_k=k)      # bge-reranker-v2-m3
 ```
 
----
+- RRF 公式：`score = Σ 1/(60 + rank)`；不要直接相加余弦分数与 BM25 分数，量纲不可比。
+- 权重起点：通用 0.7/0.3，技术文档 0.5/0.5，法律医疗 0.4/0.6。
+- 重排只对 top 50 做，成本 O(50) 次前向；top_k 最终给 5，超过 8 反而降 Faithfulness。
+- 查询改写优先级：HyDE（问题→答案风格）> 多查询（3 个角度）> Step-Back（抽象一层）。
 
-## 📋 执行步骤
+## 4. 生成约束
 
-### Step 1: 文档分析与 Chunk 策略设计
+- 系统提示固定三句：只依据 `<context>` 回答；每个结论后标 `[n]`；无依据时输出「资料不足」。
+- 温度 0–0.2；`top_p=0.9`；禁止让模型「补全常识」。
+- 引用编号与 chunk 一一对应，回答后校验：出现 `[n]` 但 n 超出上下文数量 → 判为幻觉。
+- 上下文压缩：句子级过滤阈值 0.7，可减少 50%–70% token，质量不降。
 
-- **输入**：`document_source`, `current_issues`
-- **动作**：
-  1. 分析文档类型和结构特征
-  2. 选择合适的 Chunk 策略
-  3. 设计预处理流程
-- **输出**：`ingestion`
-- **分支条件**：
-  - IF 文档有清晰章节结构 → 按章节分块
-  - IF 文档是连续文本 → 使用滑动窗口
-  - IF 文档包含表格/代码 → 使用语义分块
-  - IF 文档长度差异大 → 使用自适应分块
-  - ELSE → 使用默认固定大小分块
-- **检查点**：✅ 应验证分块保持了语义完整性
+## 5. 评估集（最小可用 50 条）
 
-### Step 2: 索引与 Embedding 优化
+| 指标 | 计算 | 门槛 |
+|---|---|---|
+| Recall@5 | 命中金标文档 / 总问题 | ≥ 0.80 |
+| MRR | 首个正确块排名倒数均值 | ≥ 0.65 |
+| Faithfulness | 回答句子被上下文支持的比例 | ≥ 0.90 |
+| Answer Correctness | 人工/LLM 裁判 1–5 分 | ≥ 4.0 |
+| 拒答准确率 | 无答案问题正确拒答比例 | ≥ 0.85 |
 
-- **输入**：`ingestion`
-- **动作**：
-  1. 选择或微调 Embedding 模型
-  2. 设计索引结构
-  3. 优化向量存储
-- **输出**：`indexing`
-- **分支条件**：
-  - IF 领域专业性强 → 考虑微调 Embedding
-  - IF 数据量 > 100 万 → 使用 HNSW 或 IVF 索引
-  - IF 需要多语言 → 使用多语言 Embedding
-  - IF 需要低延迟 → 增加量化压缩
-  - ELSE → 使用通用 Embedding + 默认索引
-- **检查点**：✅ 应验证索引质量和查询性能
+评估集必须含 10 条「库里没有答案」的题，否则测不出幻觉。
 
-### Step 3: 检索策略设计
+## 6. 失败模式
 
-- **输入**：`indexing`, `query_type`
-- **动作**：
-  1. 设计检索策略（语义/关键词/混合）
-  2. 选择 Top-K 和阈值
-  3. 设计重排序策略
-- **输出**：`retrieval`
-- **分支条件**：
-  - IF 查询是事实性 → 语义检索 + 精确匹配
-  - IF 查询是分析性 → 混合检索 + 重排序
-  - IF 查询是对比性 → 多路召回 + 聚合
-  - IF 需要高召回 → 增加 Top-K + 降低阈值
-  - ELSE → 标准混合检索
-- **检查点**：✅ 应验证检索结果相关性
+| 现象 | 根因 | 修法 |
+|---|---|---|
+| 改了 embedding 指标不动 | 分块把答案切碎 | 先看命中块是否含完整答案 |
+| 召回了却答错 | 上下文超 8 块，模型迷失 | 降到 5 块 + 重排 |
+| 专有名词搜不到 | 纯向量对罕见词不敏感 | 加 BM25，权重 0.5 |
+| 同一文档重复占位 | 多版本未去重 | 按 `source_path` 去重取最新 |
+| 回答带旧数据 | 索引未增量更新 | 写入即更新 + `updated_at` 过滤 |
 
-### Step 4: 生成优化与忠实度控制
+## 7. 索引与延迟预算（可落地）
 
-- **输入**：`retrieval`
-- **动作**：
-  1. 设计 Prompt 模板
-  2. 实现忠实度检查
-  3. 设计引用策略
-- **输出**：`generation`
-- **分支条件**：
-  - IF 需要高忠实度 → 增加"仅基于上下文回答"约束
-  - IF 需要引用来源 → 设计引用格式和验证
-  - IF 上下文过长 → 使用 Map-Reduce 或压缩
-  - IF 上下文不足 → 标记为"信息不足"
-  - ELSE → 标准生成策略
-- **检查点**：✅ 应验证生成内容忠实于检索内容
+- HNSW 起点：`M=16`、`ef_construction=200`、`ef_search=64`；Recall@10 < 0.90 时先调大 `ef_search`，不要重建索引。
+- 向量占用：1,000 万 chunk × 1,024 维 × 4 字节 ≈ 41 GB（float32 裸向量），索引开销按 1.5 倍估 ≈ 60 GB。
+- 延迟预算：embedding 20 ms + ANN 10 ms + 重排 50 条 150 ms（GPU）+ LLM 首 token 500 ms，合计 < 1 s。
+- 成本参考：embedding 100 万 tokens 约 $0.02–0.13（按厂商）；10 万次查询 × 5 块 × 400 tokens ≈ 2 亿 tokens，需先算再上线。
+- 增量更新：写入 5 分钟内可检索；删除用软删 + 每日压实，避免索引碎片。
 
-### Step 5: 评估与持续优化
+## 8. 证据与延伸
 
-- **输入**：完整 RAG 设计
-- **动作**：
-  1. 定义评估指标体系
-  2. 设计测试数据集
-  3. 制定 A/B 测试方案
-- **输出**：`evaluation`, `optimization`
-- **检查点**：✅ 应验证评估指标可量化且覆盖关键维度
-
----
-
-## ⚠️ 边界约束
-
-### 硬性约束（必须遵守）
-1. **不得**在生成时编造检索结果中不存在的信息
-2. **不得**跳过忠实度验证直接输出
-3. **必须**为每个回答提供来源引用
-4. **必须**在检索结果不相关时明确说明
-
-### 软性约束（建议遵守）
-1. Chunk 大小不超过 1000 tokens
-2. 检索延迟 < 500ms
-3. 索引更新延迟 < 5 分钟
-4. 定期评估检索质量
-
-### 人工兜底点
-- 当检索结果全部不相关时，**必须**提示用户换个问法
-- 当生成内容涉及敏感信息时，**必须**人工审核
-- 当系统无法确定答案时，**必须**诚实说"不知道"
-
----
-
-## ⚠️ 异常处理
-
-| 异常代码 | 触发条件 | 
+- 全链路与工程细节：[[从零构建一个生产级RAG系统]]、[[RAG高级优化技巧]]。
+- 分块方法：[[文本分割、分块（Chunking）]]、[[语义分块 (Semantic Chunking)]]。
+- 向量库选型：[[向量数据库选型实战]]；图谱路线：[[GraphRAG综述]]。
+- 评估方法：[[LLM评估方法论]]。
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

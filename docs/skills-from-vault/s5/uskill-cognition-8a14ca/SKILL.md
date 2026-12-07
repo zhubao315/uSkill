@@ -61,34 +61,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [锚点提取] → 定位决策中的"第一个数字/结论/印象"
-   → 判断条件：是否存在被反复引用的初始锚点？
-     → 是：要求提供"若无该锚点，独立会如何判断"的反事实
-     → 否：跳过，进入证据审查
-
-2. [证据平衡] → 统计支持 vs 反对的证据条目
-   → 判断条件：支持证据数 / 反对证据数 > 3？
-     → 是：判定疑似确认偏差，强制补充 3 条反证
-     → 否：证据较平衡，进入可得性检查
-
-3. [可得性扫描] → 询问"这个判断是否受近期醒目事件驱动"
-   → 判断条件：决策者能举出反例/基础概率吗？
-     → 否：标注可得性偏差，提供该领域基础概率参考
-     → 是：正常
-
-4. [损失收益称量] → 检查是否因怕亏而放弃正期望值选项
-   → 判断条件：损失厌恶导致的回避 option 期望值为正？
-     → 是：用"期望价值+"框架重算，给出理性建议
-     → 否：正常
-
-5. [红队输出] → 生成反向挑战清单与修正建议
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准检测 Prompt
@@ -241,25 +213,5 @@ description: |
 
 
 ---
-
-## 📖 Context Read `[v3新增]`
-
-> 来源：taste-skill 的 Brief Inference + Design Read
-
-在执行前，先输出一行判断：
-
-> "Reading this as: [认知任务] for [思考深度], with [问题复杂度], leaning toward [思维框架/分析工具]."
-
-### 信号读取
-1. **任务类型**：[用户要什么？]
-2. **风格关键词**：[用户用了哪些描述？]
-3. **约束条件**：[时间/工具/环境限制？]
-
-### 反默认纪律
-不要默认套用：[该领域 AI 常见的偷懒模式]。必须根据用户的具体情况定制。
-
----
-
-## 🚫 Anti-R
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.

@@ -60,40 +60,6 @@ description: |
 
 ---
 
-## 🔄 执行流程
-
-```
-1. [Issue巡检] → 分类并分级新 Issue
-    → bug：功能异常、崩溃、数据错误
-    → feature：功能请求、增强建议
-    → question：使用咨询、配置问题
-    → IF 标题/正文命中 security 关键词（泄露/RCE/注入/密钥）：立即标 P0+security
-    → ELSE IF 影响核心路径的 bug：P0
-    → ELSE：按类型给 P1/P2
-
-2. [PR审查] → 检查 PR 是否符合规范
-    → 代码规范：命名、格式、是否引入破坏性变更
-    → 测试覆盖：是否新增/修改对应测试
-    → 文档：是否更新 README / CHANGELOG / 注释
-    → IF 全部通过且无破坏性变更：review_suggestion=approve
-    → ELSE IF 仅文档/小问题：comment + request_changes
-    → ELSE IF 存在冲突或测试缺失：标 manual_required
-
-3. [Release管理] → 汇总可发布变更
-    → 语义化版本：major(破坏性) / minor(新特性) / patch(修复)
-    → IF 存在未关闭 P0：阻断 Release，写入 blockers
-    → ELSE：生成 changelog 草稿
-
-4. [贡献者互动] → 维护开发者关系
-    → IF 新贡献者首 PR：生成欢迎 + 指引草稿
-    → IF Stale(>30天无活动)：建议 gentle reminder 或自动标记 stale
-
-5. [输出报告] → Issue + PR + Release + 需人工处理
-    → IF 存在 security Issue：报告顶部用 🔴 高亮并强制 manual_required
-```
-
----
-
 ## 📝 Prompt 模板
 
 ### 标准运维 Prompt
@@ -183,6 +149,49 @@ description: |
 **输入**：
 ```json
 {
-  "repo": "harness-e
+  "repo": "harness-engineering-toolkit",
+  "issues": [{"number": 44, "title": "API 密钥硬编码在示例中被泄露", "type": "bug"}]
+}
+```
+
+**输出**：
+```json
+{
+  "issues": [{"number": 44, "title": "API 密钥泄露风险", "type": "security", "priority": "P0", "action": "紧急修复+安全审计", "draft_reply": "已升级为安全事件，正在处理，请勿公开细节。"}],
+  "manual_required": [{"number": 44, "reason": "安全漏洞需人工处置并轮换密钥"}]
+}
+```
+
+---
+
+## 🧪 Self-Play 测试
+
+| # | 场景 | 期望 |
+|---|------|------|
+| 1 | 正常巡检 | 分类+优先级报告 |
+| 2 | Bug Issue | P0 优先 |
+| 3 | PR 不规范 | request_changes |
+| 4 | 安全漏洞 | 紧急 P0 + 人工 |
+| 5 | Release 准备 | 阻断检查 + Changelog |
+| 6 | 新贡献者 | 欢迎互动草稿 |
+
+---
+
+#### ⚠️ 边界约束
+
+**硬性约束（必须遵守）**：
+1. 不得违反 GitHub 社区准则与开源许可
+2. 不得泄露用户隐私或密钥等敏感数据
+3. 安全类 Issue **必须**升级 P0 并转人工，禁止自动关闭
+
+**软性约束（建议遵守）**：
+1. 优先复用项目既有的 CONTRIBUTING 与 CI 规范
+2. 复杂决策应记录理由供后续审计
+
+**人工兜底点**：
+- 当 PR 涉及架构级破坏性变更时，**必须**转维护者决策
+- 当涉及安全/合规时，**必须**暂停自动操作等待确认
+
+
 
 > This skill was converted from a private personal vault. The complete original text is in `references/source.md`; original frontmatter is in `references/source-metadata.md`. Scripts, if any, are never executed during import.
