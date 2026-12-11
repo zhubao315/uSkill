@@ -145,12 +145,22 @@ a {
 }
 
 .btn--primary {
-  background: var(--accent-blue);
+  background: linear-gradient(120deg, var(--brand-blue) 0%, #008fb4 55%, var(--brand-teal) 100%);
   color: #ffffff;
+  border: 1px solid transparent;
+  transition: filter 0.16s var(--ease), transform 0.16s var(--ease), box-shadow 0.16s var(--ease);
 }
 
 .btn--primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent-blue) 82%, var(--ink));
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--brand-blue) 30%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn--primary:hover:not(:disabled) {
+    transform: none;
+  }
 }
 
 .btn--ghost {
@@ -402,6 +412,16 @@ a {
   padding: 0 var(--gutter);
   background: var(--surface);
   border-bottom: 1px solid var(--line);
+}
+
+/* Brand signature strip (blue → teal), mirrors the docs header chrome */
+.topbar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--brand-blue) 0%, #008fb4 55%, var(--brand-teal) 100%);
+  pointer-events: none;
 }
 
 .topbar-menu {
@@ -928,6 +948,13 @@ a {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  transition: transform 0.16s var(--ease), border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
+}
+
+.metric:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brand-teal) 40%, var(--line));
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--brand-blue) 12%, transparent);
 }
 
 .metric-label {

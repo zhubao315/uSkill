@@ -8,6 +8,8 @@ The package version is defined in `core/uskills/_version.py`.
 ## [Unreleased]
 
 ### Changed
+- **Workbench 视觉精修**：顶栏加品牌渐变签名条（blue→teal）；主按钮改渐变 + 悬停抬升；
+  指标卡悬停抬升 + teal 描边；与文档站 chrome 语言统一（含 reduced-motion 回退）。
 - **文档站视觉 overhaul（UI/UX 美化）**：头部/标签栏改为品牌深蓝渐变 chrome，
   活动标签加 teal 下划线指示器（形状+颜色双重指示）；搜索框半透明白底提升对比；
   版本/仓库元信息两模式均 ≥4.5:1；logo/favicon 换为品牌渐变 squircle + 橙色活跃点；
