@@ -7,6 +7,7 @@ import { ErrorState } from '../components/ErrorState';
 import { Loading } from '../components/Loading';
 import { PageHeader } from '../components/PageHeader';
 import { StatusBadge, toneForFormat, toneForLifecycle, toneForRisk } from '../components/StatusBadge';
+import { VaultSearchPanel } from '../components/VaultSearchPanel';
 import { useAsync } from '../hooks/useAsync';
 import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { CATEGORIES, LIFECYCLE_STATUSES, SOURCE_TYPES, type SkillRecord } from '../types';
@@ -183,6 +184,8 @@ export function SkillsPage() {
           </button>
         </div>
       </section>
+
+      <VaultSearchPanel query={query} />
 
       <section className="panel" aria-label="Skill records">
         {loading && !data ? (

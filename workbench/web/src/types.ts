@@ -57,6 +57,21 @@ export interface SkillsResponse {
   health: RegistryHealth;
 }
 
+export interface VaultSearchHit {
+  path: string;
+  name: string;
+  title: string;
+  category: string;
+  score: number;
+  matched_by: string;
+  snippet: string;
+}
+
+export interface VaultSearchResponse {
+  query: string;
+  hits: VaultSearchHit[];
+}
+
 export interface SkillQuery {
   query?: string;
   category?: string;

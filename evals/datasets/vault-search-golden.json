@@ -1,0 +1,183 @@
+{
+  "_meta": {
+    "generated_by": "scripts/make-vault-search-golden.py",
+    "kind": "index-recall guard (title substrings), not semantic quality",
+    "cases": 29
+  },
+  "cases": [
+    {
+      "query": "大规模代码开发",
+      "expected_path": "s1-ai/rpvi-f3c564",
+      "category": "s1-ai",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "fullstac",
+      "expected_path": "s1-ai/uskill-ai-engineering-fullstack-develop-feature",
+      "category": "s1-ai",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "technica",
+      "expected_path": "s1-ai/uskill-ai-engineering-technical-develop-fullstack-feature",
+      "category": "s1-ai",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "全栈特性开发实现",
+      "expected_path": "s2/skill-7e2e3467",
+      "category": "s2",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "架构设计体系",
+      "expected_path": "s2/uskill-architecture-design-system",
+      "category": "s2",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "事件响应与故障处理",
+      "expected_path": "s2/uskill-incident-response",
+      "category": "s2",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "无障碍与包容性设计",
+      "expected_path": "s3/uskill-accessible-design",
+      "category": "s3",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "文案写作",
+      "expected_path": "s3/uskill-creative-copywriting",
+      "category": "s3",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "咖啡冲泡",
+      "expected_path": "s3/uskill-creative-v3-7cbf40",
+      "category": "s3",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "销售方案与提案",
+      "expected_path": "s4/skill-0222ff01",
+      "category": "s4",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "战略目标管理",
+      "expected_path": "s4/uskill-business-okr-strategic-goal-mgmt",
+      "category": "s4",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "广告投放策略",
+      "expected_path": "s4/uskill-ppc-strategist",
+      "category": "s4",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "数据驱动决策分析",
+      "expected_path": "s5/uskill-analytics-reporter",
+      "category": "s5",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "cognitiv",
+      "expected_path": "s5/uskill-cognition-cognitive-manage-knowledge-system",
+      "category": "s5",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "东方智慧实践应用",
+      "expected_path": "s5/uskill-eastern-wisdom-practice",
+      "category": "s5",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "财报解读",
+      "expected_path": "s6/skill-bc4cec1b",
+      "category": "s6",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "股债配置策略",
+      "expected_path": "s6/uskill-investment-equity-bond-allocation",
+      "category": "s6",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "管理与知识资产运营",
+      "expected_path": "s6/uskill-investment-ip-162473",
+      "category": "s6",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "数据体系",
+      "expected_path": "s7/coros-62c2c4",
+      "category": "s7",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "生物节律优化",
+      "expected_path": "s7/uskill-health-circadian-rhythm-optimization",
+      "category": "s7",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "lifestyl",
+      "expected_path": "s7/uskill-health-lifestyle-wine-tasting-notes",
+      "category": "s7",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "会议飞读法",
+      "expected_path": "s8/skill-b83de736",
+      "category": "s8",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "日程优化",
+      "expected_path": "s8/uskill-productivity-6baf5f",
+      "category": "s8",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "uSkill",
+      "expected_path": "s8/uskill-productivity-okr-strategic-goal-management",
+      "category": "s8",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "批量收口补丁方案",
+      "expected_path": "s9/b-c-2026-08-10-8f16ce",
+      "category": "s9",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "效能审计报告",
+      "expected_path": "s9/uskill-agent-ai-co-8de187",
+      "category": "s9",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "社群运维",
+      "expected_path": "s9/uskill-community-ops",
+      "category": "s9",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "地图制图设计",
+      "expected_path": "skill-82cb256a/skill-3e5c77b4",
+      "category": "skill-82cb256a",
+      "note": "query derived from title; index recall guard"
+    },
+    {
+      "query": "剧作深度分析",
+      "expected_path": "skill-82cb256a/v2-f61f58",
+      "category": "skill-82cb256a",
+      "note": "query derived from title; index recall guard"
+    }
+  ]
+}

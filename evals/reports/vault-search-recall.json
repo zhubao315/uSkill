@@ -1,0 +1,15 @@
+{
+  "kind": "vault-search index-recall report",
+  "caveat": "黄金集查询取自技能标题子串，度量索引召回，不度量语义相关性",
+  "indexed_skills": 570,
+  "cases": 29,
+  "recalled": 28,
+  "recall": 0.9655,
+  "misses": [
+    {
+      "query": "uSkill",
+      "expected": "s8/uskill-productivity-okr-strategic-goal-management"
+    }
+  ],
+  "generated_at": "2026-12-11T08:17:32+00:00"
+}

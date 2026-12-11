@@ -8,6 +8,7 @@ import type {
   SkillQuery,
   SkillRecord,
   SkillsResponse,
+  VaultSearchResponse,
 } from '../types';
 
 /** Injected by the local bootstrap script; never stored by this app. */
@@ -130,6 +131,11 @@ export const api = {
 
   skill: (skillId: string) =>
     request<SkillRecord>(`/api/skills/${encodeURIComponent(skillId)}`),
+
+  vaultSearch: (query: string, category = '', limit = 20) =>
+    request<VaultSearchResponse>(
+      `/api/vault-search${buildQuery({ q: query, category, limit: String(limit) })}`,
+    ),
 
   agents: () => request<AgentInfo[]>('/api/agents'),
 

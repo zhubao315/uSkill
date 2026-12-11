@@ -14,6 +14,13 @@ The package version is defined in `core/uskills/_version.py`.
   内部过程文档（PRD、验收标准、审计报告、历史 Roadmap、深度阅读）移入「工程日志」分组。
 
 ### Added
+- **私库技能全文检索（P3）**：`core/uskills/vault_search/`（SQLite FTS5 trigram，
+  中文免分词；<3 字符自动退回 LIKE；Embedder Protocol + RRF 融合预留，默认零模型零网络）。
+  CLI 新增 `uskills find <query> [--limit] [--category] [--rebuild] [--json]`；
+  Workbench API 新增 `GET /api/vault-search`；前端 My Skills 页新增「Vault 全文检索」面板
+  （显示匹配方式与摘要）。黄金集 29 例（标题子串，度量索引召回非语义质量）实测召回
+  **96.6%（28/29）**，唯一漏检为泛词 "uSkill"，见 `evals/reports/vault-search-recall.json`。
+  索引为本地缓存（.uskills/，gitignore），缺失时 CLI/API 自动构建，无需同步工作流改动。
 - `scripts/readme-stats.sh` + `scripts/check-readme-stats.sh`：README 中的技能数与
   私库同步数以实测为准（skills=9、vault=570、tests 仅打印），新增 CI job
   `readme-stats` 校验一致性，防止文档数字漂移。

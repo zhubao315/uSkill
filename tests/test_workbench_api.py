@@ -42,6 +42,18 @@ def test_skills_empty(client) -> None:  # noqa: ANN001
     assert data["health"]["skills"] == 0
 
 
+def test_vault_search_requires_token(client) -> None:  # noqa: ANN001
+    assert client.get("/api/vault-search", params={"q": "知识管理"}).status_code == 401
+
+
+def test_vault_search_returns_hits(client) -> None:  # noqa: ANN001
+    data = client.get("/api/vault-search", params={"q": "知识管理", "limit": 5}, headers=_auth()).json()
+    assert "hits" in data
+    assert data["hits"], "vault library should match 知识管理"
+    first = data["hits"][0]
+    assert {"path", "title", "category", "matched_by"} <= set(first)
+
+
 def test_skills_discovers_agent_skill(tmp_path, client) -> None:  # noqa: ANN001
     skill = tmp_path / "skills" / "demo"
     skill.mkdir(parents=True, exist_ok=True)

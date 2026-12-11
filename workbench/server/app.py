@@ -87,6 +87,41 @@ def create_app(
             data["skill_md"] = skill_md.read_text(encoding="utf-8", errors="replace")
         return data
 
+    @app.get("/api/vault-search")
+    def vault_search(q: str = "", limit: int = 20, category: str = "") -> dict[str, Any]:
+        """FTS5 search over the personal vault skill library.
+
+        Index lives at .uskills/cache/vault-search.sqlite3; when missing the
+        endpoint builds it once (honest 503 if the vault index is absent).
+        """
+        from core.uskills.vault_search import VaultSearchIndex, build_index
+
+        index_json = Path("docs/vault-skills-index.json")
+        db_path = Path(".uskills/cache/vault-search.sqlite3")
+        skills_root = Path("docs/skills-from-vault")
+        try:
+            if not db_path.is_file():
+                build_index(index_json, skills_root, db_path)
+            engine = VaultSearchIndex(db_path)
+            hits = engine.search(q, limit=limit, category=category or None)
+        except (FileNotFoundError, RuntimeError) as exc:
+            raise HTTPException(503, str(exc)) from exc
+        return {
+            "query": q,
+            "hits": [
+                {
+                    "path": h.path,
+                    "name": h.name,
+                    "title": h.title,
+                    "category": h.category,
+                    "score": h.score,
+                    "matched_by": h.matched_by,
+                    "snippet": h.snippet,
+                }
+                for h in hits
+            ],
+        }
+
     @app.get("/api/agents")
     def agents(project: str = ".") -> list[dict[str, Any]]:
         out = []

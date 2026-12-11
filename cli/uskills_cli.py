@@ -1069,6 +1069,60 @@ def cmd_workbench(args: argparse.Namespace) -> int:
     )
 
 
+def cmd_find(args: argparse.Namespace) -> int:
+    """Search the personal vault skill library (FTS5 trigram index)."""
+    from core.uskills.vault_search import VaultSearchIndex, build_index
+
+    root = Path(".")
+    index_json = root / "docs" / "vault-skills-index.json"
+    db_path = root / ".uskills" / "cache" / "vault-search.sqlite3"
+    skills_root = root / "docs" / "skills-from-vault"
+
+    if args.rebuild or not db_path.is_file():
+        count = build_index(index_json, skills_root, db_path, rebuild=args.rebuild)
+        print(f"index rebuilt: {count} skills -> {db_path}")
+        if count == 0:
+            print("nothing indexed; check docs/vault-skills-index.json", file=sys.stderr)
+            return 1
+        if not args.query:
+            return 0
+
+    if not args.query:
+        print("usage: uskills find <query>")
+        return 2
+
+    engine = VaultSearchIndex(db_path)
+    hits = engine.search(args.query, limit=args.limit, category=args.category)
+    if args.json:
+        print(
+            json.dumps(
+                [
+                    {
+                        "path": h.path,
+                        "name": h.name,
+                        "title": h.title,
+                        "category": h.category,
+                        "score": h.score,
+                        "matched_by": h.matched_by,
+                        "snippet": h.snippet,
+                    }
+                    for h in hits
+                ],
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+    else:
+        if not hits:
+            print(f"no vault skills matched {args.query!r}")
+        for h in hits:
+            print(f"  [{h.matched_by} {h.score}] {h.title}  ({h.category})")
+            print(f"      docs/skills-from-vault/{h.path}")
+            if h.snippet:
+                print(f"      …{h.snippet[:120]}")
+    return 0 if hits else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build argument parser."""
     parser = argparse.ArgumentParser(
@@ -1230,6 +1284,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--limit", type=int, default=50)
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_search)
+
+    p = sub.add_parser(
+        "find",
+        help="Search the personal vault skill library (FTS5 trigram, CJK-friendly).",
+    )
+    p.add_argument("query", nargs="?", default="")
+    p.add_argument("--limit", type=int, default=20)
+    p.add_argument("--category", default=None, help="Filter by vault category (e.g. s1-ai).")
+    p.add_argument("--rebuild", action="store_true", help="Force index rebuild.")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_find)
 
     p = sub.add_parser("package", help="Package a skill dir/file into a checksummed zip.")
     p.add_argument("path")
