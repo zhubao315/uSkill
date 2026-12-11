@@ -47,7 +47,9 @@ def test_vault_search_requires_token(client) -> None:  # noqa: ANN001
 
 
 def test_vault_search_returns_hits(client) -> None:  # noqa: ANN001
-    data = client.get("/api/vault-search", params={"q": "知识管理", "limit": 5}, headers=_auth()).json()
+    data = client.get(
+        "/api/vault-search", params={"q": "知识管理", "limit": 5}, headers=_auth()
+    ).json()
     assert "hits" in data
     assert data["hits"], "vault library should match 知识管理"
     first = data["hits"][0]
