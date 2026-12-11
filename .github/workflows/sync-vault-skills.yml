@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write
+      issues: write
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -51,6 +52,36 @@ jobs:
 
       - name: Validate docs build
         run: mkdocs build --strict
+
+      - name: Sync quality gate (report-only)
+        id: quality
+        continue-on-error: true
+        run: bash scripts/check-sync-quality.sh
+
+      - name: Report quality failures as an issue
+        if: steps.quality.outcome == 'failure'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          body_file=$(mktemp)
+          {
+            echo "每周私库同步的质量门禁发现失败项（同步本身不回滚，修复由维护者决定）。"
+            echo ""
+            echo '```'
+            tail -40 evals/reports/vault-quality.json 2>/dev/null || echo "(no report file)"
+            echo '```'
+            echo ""
+            echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > "$body_file"
+          existing=$(gh issue list --label sync-quality --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file "$body_file"
+          else
+            gh label create sync-quality --color FBCA04 --description "Weekly vault sync quality gate" --force >/dev/null 2>&1 || true
+            gh issue create --label sync-quality \
+              --title "sync-quality: $(date -u +%Y-%m-%d) weekly sync reported failures" \
+              --body-file "$body_file"
+          fi
 
       - name: Commit only when content actually changed
         env:

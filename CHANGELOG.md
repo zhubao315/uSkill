@@ -14,6 +14,11 @@ The package version is defined in `core/uskills/_version.py`.
   内部过程文档（PRD、验收标准、审计报告、历史 Roadmap、深度阅读）移入「工程日志」分组。
 
 ### Added
+- **同步质量门禁（P4）**：`scripts/vault_quality_report.py` 批量校验 私库 570 个
+  SKILL.md 包的结构（`uskills validate` 目录模式不识别 SKILL.md 包，故独立实现）；
+  `scripts/check-sync-quality.sh` 本地/CI 共用入口；每周同步工作流在推送前运行该门禁，
+  失败不阻塞同步，而是开/更新 `sync-quality` label 的 issue（去重）。当前基线：
+  570/570 有效；坏包注入测试可被抓出并列出具体问题。
 - **私库技能全文检索（P3）**：`core/uskills/vault_search/`（SQLite FTS5 trigram，
   中文免分词；<3 字符自动退回 LIKE；Embedder Protocol + RRF 融合预留，默认零模型零网络）。
   CLI 新增 `uskills find <query> [--limit] [--category] [--rebuild] [--json]`；
