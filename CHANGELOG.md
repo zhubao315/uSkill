@@ -7,6 +7,9 @@ The package version is defined in `core/uskills/_version.py`.
 
 ## [2.0.0] - 2026-11-13
 
+> 勘误（2026-12-11）：本条目日期 2026-11-13 为变更定稿日；GitHub Release `v2.0.0`
+> 的实际发布时间为 2026-11-26（UTC）。对外引用发布日以 tag/Release 为准。
+
 > Agent Skill Engineering Platform — 六个 Sprint（审计 → 标准 → Builder →
 > Runtime → Evaluation → 治理分发 → 发布工程）全部完成。向后兼容是契约：
 > 全部 1.x 技能文件无需修改即可加载/校验/执行。`git tag` 与推送由维护者
