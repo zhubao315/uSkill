@@ -56,6 +56,9 @@ uskills workbench                       # 启动，自动打开浏览器
 
 服务默认只监听 `127.0.0.1`，每次启动换新令牌，不上传任何本地文件。
 
+补充（2026-12）：前端未构建时 `uskills workbench` 仍会启动 API 并打印构建指引，不会静默假死；
+需要把令牌交给本地工具时加 `--token-file <path>`（0600 权限写入，退出时自动删除）。
+
 ## 4. 想让技能持续更新 → 每周自动同步
 
 `.github/workflows/sync-vault-skills.yml` 每周一 03:37 UTC 自动从私库 `02-BUILD/22-uSkill` 同步 570 个技能：

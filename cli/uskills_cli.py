@@ -1065,6 +1065,7 @@ def cmd_workbench(args: argparse.Namespace) -> int:
         runs_dir=args.runs_dir,
         static=args.static,
         open_browser=not args.no_browser,
+        token_file=args.token_file,
     )
 
 
@@ -1406,6 +1407,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--runs-dir", default=".uskills/runs")
     p.add_argument("--static", help="Built frontend dist directory.")
     p.add_argument("--no-browser", action="store_true")
+    p.add_argument(
+        "--token-file",
+        default=None,
+        help="Write the pairing token to this file (0600, removed on exit).",
+    )
     p.set_defaults(func=cmd_workbench)
 
     return parser

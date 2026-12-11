@@ -17,6 +17,10 @@ The package version is defined in `core/uskills/_version.py`.
 - `scripts/readme-stats.sh` + `scripts/check-readme-stats.sh`：README 中的技能数与
   私库同步数以实测为准（skills=9、vault=570、tests 仅打印），新增 CI job
   `readme-stats` 校验一致性，防止文档数字漂移。
+- `uskills workbench`：前端未构建时打印明确构建指引（不再静默只提供 API）；
+  新增 `--token-file` 选项，将配对令牌以 0600 权限写入指定文件、退出时清理；
+  新增 serve 层测试 `tests/test_workbench_serve.py`（令牌生命周期、构建指引、
+  端口避让、令牌唯一性，5 项）。
 
 ## [2.0.0] - 2026-11-13
 
