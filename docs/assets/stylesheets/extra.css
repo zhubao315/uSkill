@@ -33,6 +33,10 @@
   --md-default-fg-color--lighter: #999999;
   --md-default-bg-color: #ffffff;
 
+  /* Chrome foreground (header title/icons): pinned explicitly so it never
+     inherits --md-primary-bg-color (which is a card surface, not chrome). */
+  --md-header-fg-color: #ffffff;
+
   /* Typography */
   --md-text-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --md-code-font: "JetBrains Mono", "Fira Code", monospace;
@@ -63,6 +67,9 @@
   --md-default-fg-color--light: #B0B0B0;
   --md-default-fg-color--lighter: #808080;
   --md-default-bg-color: #121212;
+
+  /* Chrome foreground on the dark navy header: near-white, not card black */
+  --md-header-fg-color: #e8f1fa;
 }
 
 /* --------------------------------------------------------------------------
@@ -85,15 +92,100 @@ code, pre, .highlight {
 }
 
 /* --------------------------------------------------------------------------
-   Header / Navigation
+   Header / Navigation — brand chrome (navy gradient, teal active indicator)
    -------------------------------------------------------------------------- */
 .md-header {
-  background: linear-gradient(135deg, var(--md-primary-fg-color), var(--md-primary-fg-color--dark));
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: linear-gradient(115deg, #0a1930 0%, #0d3560 52%, #0b57a4 100%);
+  box-shadow: 0 2px 10px rgba(4, 16, 32, 0.35);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-md-color-scheme="slate"] .md-header {
+  background: linear-gradient(115deg, #050d18 0%, #081c33 55%, #0a3a6b 120%);
 }
 
 .md-header__title {
   font-weight: 700;
+}
+
+/* Search field: translucent on navy, ≥4.5:1 for typed text, teal focus ring */
+.md-header .md-search__input {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.md-header .md-search__input::placeholder {
+  color: rgba(255, 255, 255, 0.66);
+}
+
+.md-header .md-search__input:focus,
+.md-header .md-search__input:focus-visible {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #22d3ee;
+  outline: none;
+}
+
+.md-header .md-search__icon {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* Repo/version meta under the site title */
+.md-header .md-header__topic,
+.md-header .md-source__facts {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+/* Tabs sit on a slightly deeper navy with a teal active indicator */
+.md-tabs {
+  background: linear-gradient(115deg, #081527 0%, #0b2c50 60%, #0a4a8c 130%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-md-color-scheme="slate"] .md-tabs {
+  background: linear-gradient(115deg, #040b14 0%, #06182b 60%, #082c52 130%);
+}
+
+.md-tabs .md-tabs__link {
+  color: rgba(255, 255, 255, 0.78);
+  transition: color 0.16s ease, background-color 0.16s ease;
+}
+
+.md-tabs .md-tabs__link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.md-tabs .md-tabs__link--current,
+.md-tabs .md-tabs__item--active > .md-tabs__link {
+  color: #ffffff;
+  font-weight: 700;
+  /* indicator is shape + color, not color alone (WCAG 1.4.1) */
+  box-shadow: inset 0 -3px 0 0 #00c2cb;
+}
+
+/* Repo/version meta: readable on navy in both schemes */
+.md-header .md-source,
+.md-header .md-source__facts,
+.md-header .md-source__facts * {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.md-header .md-source:hover,
+.md-header .md-source:hover * {
+  color: #ffffff;
+}
+
+/* Header controls (icons/toggle/drawer): pinned per scheme — Material's
+   generated palette vars otherwise leak --md-primary-bg-color (a card
+   surface) into chrome foreground on slate. */
+.md-header .md-header__button {
+  color: #ffffff;
+}
+
+[data-md-color-scheme="slate"] .md-header .md-header__button {
+  color: #e8f1fa;
 }
 
 /* Navigation hover effect with teal underline */
@@ -444,4 +536,70 @@ code, pre, .highlight {
 
 .shadow {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* --------------------------------------------------------------------------
+   Brand refresh (2026-12 UI pass)
+   -------------------------------------------------------------------------- */
+
+/* Primary buttons: brand gradient + lift on hover (both schemes) */
+.md-typeset .md-button--primary,
+.md-button.md-button--primary {
+  background: linear-gradient(120deg, #005fb8 0%, #008fb4 55%, #00c2cb 100%);
+  color: #ffffff;
+  border: 1px solid transparent;
+  transition: filter 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.md-typeset .md-button--primary:hover,
+.md-button.md-button--primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 95, 184, 0.28);
+}
+
+/* Brand-tinted text selection */
+::selection {
+  background: color-mix(in srgb, #00c2cb 32%, transparent);
+}
+
+/* Focus visibility on the navy chrome */
+.md-header a:focus-visible,
+.md-tabs a:focus-visible {
+  outline: 2px solid #7be7ee;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Forced Colors (Windows high contrast): gradients/shadows vanish — keep
+   state legible via system colors instead of brand paint. */
+@media (forced-colors: active) {
+  .md-header,
+  .md-tabs {
+    background: Canvas;
+    border-bottom: 1px solid CanvasText;
+  }
+
+  .md-tabs .md-tabs__link--current {
+    box-shadow: none;
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .md-typeset .md-button--primary {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 1px solid ButtonText;
+  }
+
+  .md-typeset .us-hero::before {
+    display: none;
+  }
+}
+
+/* Respect reduced-motion for the new hover lifts */
+@media (prefers-reduced-motion: reduce) {
+  .md-typeset .md-button--primary:hover {
+    transform: none;
+  }
 }

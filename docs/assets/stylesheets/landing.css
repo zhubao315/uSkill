@@ -255,7 +255,7 @@
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
   gap: 1rem;
   margin: -2rem 1rem 2.6rem;
 }
@@ -273,7 +273,26 @@
   font-size: 1.45rem;
   font-weight: 800;
   letter-spacing: -0.01em;
-  color: var(--md-primary-fg-color);
+  background: linear-gradient(95deg, #005fb8 10%, #00a5b5 60%, #00c2cb 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .us-stat strong {
+  background: linear-gradient(95deg, #4ea8ff 10%, #22d3ee 60%, #7be7c4 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.md-typeset .us-stat {
+  transition: transform 0.18s, box-shadow 0.18s;
+}
+
+.md-typeset .us-stat:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(13, 40, 76, 0.14);
 }
 
 .md-typeset .us-stat span {
@@ -296,6 +315,13 @@
   border: 1px solid var(--md-default-fg-color--lightest);
   background: var(--md-default-bg-color);
   box-shadow: 0 4px 16px rgba(13, 40, 76, 0.05);
+  transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+
+.md-typeset .us-why-card:hover {
+  transform: translateY(-3px);
+  border-color: color-mix(in srgb, var(--md-accent-fg-color) 45%, transparent);
+  box-shadow: 0 12px 30px rgba(0, 120, 140, 0.12);
 }
 
 .md-typeset .us-why-card h3 {

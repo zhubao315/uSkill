@@ -7,6 +7,15 @@ The package version is defined in `core/uskills/_version.py`.
 
 ## [Unreleased]
 
+### Changed
+- **文档站视觉 overhaul（UI/UX 美化）**：头部/标签栏改为品牌深蓝渐变 chrome，
+  活动标签加 teal 下划线指示器（形状+颜色双重指示）；搜索框半透明白底提升对比；
+  版本/仓库元信息两模式均 ≥4.5:1；logo/favicon 换为品牌渐变 squircle + 橙色活跃点；
+  主按钮蓝→teal 渐变 + 悬停抬升；统计数字渐变字、卡片悬停抬升；统计栅格 auto-fit；
+  OG 分享卡重绘（品牌标记 + 渐变条，CJK 粗体修复）；新增 `color-scheme` meta、
+  品牌色 selection、forced-colors 与 reduced-motion 回退。修复 slate 下
+  `--md-primary-bg-color` 泄漏导致头部控件发黑的问题。
+
 ### Fixed
 - **Workbench 配对令牌交接断链（UI 审计发现）**：静态壳（HTML/JS/资源）不再要求
   Bearer 令牌——浏览器首次导航无法携带 Authorization 头，此前打开 `uskills workbench`

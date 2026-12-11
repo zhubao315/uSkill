@@ -1,7 +1,14 @@
 <svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
-  <rect x="0" y="0" width="32" height="32" rx="7" fill="#121212" />
+  <defs>
+    <linearGradient id="favBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#005FB8" />
+      <stop offset="100%" stop-color="#00C2CB" />
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="32" height="32" rx="7" fill="url(#favBg)" />
   <g transform="translate(8, 8) scale(0.25)">
-    <path d="M48 6 C28 6 16 18 16 32 C16 46 28 50 40 54 C52 58 60 62 60 76 C60 90 48 102 28 102" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"/>
-    <path d="M16 98 C36 98 48 86 48 72 C48 58 36 54 24 50 C12 46 4 42 4 28 C4 14 16 2 36 2" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"/>
+    <path d="M48 6 C28 6 16 18 16 32 C16 46 28 50 40 54 C52 58 60 62 60 76 C60 90 48 102 28 102" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" />
+    <path d="M16 98 C36 98 48 86 48 72 C48 58 36 54 24 50 C12 46 4 42 4 28 C4 14 16 2 36 2" fill="none" stroke="#FFFFFF" stroke-width="18" stroke-linecap="round" />
   </g>
+  <circle cx="24.5" cy="24.5" r="3.4" fill="#FF8C00" />
 </svg>
