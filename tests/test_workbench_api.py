@@ -46,6 +46,25 @@ def test_vault_search_requires_token(client) -> None:  # noqa: ANN001
     assert client.get("/api/vault-search", params={"q": "知识管理"}).status_code == 401
 
 
+def test_static_shell_served_without_token_but_api_gated(tmp_path) -> None:  # noqa: ANN001
+    """Browser navigation cannot send Authorization; the UI shell must load
+    anonymously while /api stays token-gated (pairing handoff UX)."""
+    static = tmp_path / "dist"
+    static.mkdir()
+    (static / "index.html").write_text("<!doctype html><title>wb</title>", encoding="utf-8")
+    app = create_app(
+        skills_root=tmp_path / "skills",
+        runs_dir=tmp_path / "runs",
+        static_dir=static,
+        token=TOKEN,
+    )
+    with TestClient(app) as c:
+        assert c.get("/").status_code == 200
+        assert c.get("/assets/app.js").status_code == 404  # unknown static path: not a token error
+        assert c.get("/api/health").status_code == 401
+        assert c.get("/api/health", headers=_auth()).status_code == 200
+
+
 def test_vault_search_returns_hits(client) -> None:  # noqa: ANN001
     data = client.get(
         "/api/vault-search", params={"q": "知识管理", "limit": 5}, headers=_auth()

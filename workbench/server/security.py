@@ -61,6 +61,12 @@ class LocalAPIGuard(BaseHTTPMiddleware):
         allowed_hosts = {"127.0.0.1", "localhost", "::1", "testserver"}
         if host not in allowed_hosts:
             return JSONResponse({"detail": "Workbench API is loopback-only"}, status_code=403)
+        # The static shell (HTML/JS/CSS/assets) carries no secrets and a plain
+        # browser navigation cannot send an Authorization header — gating it
+        # would 401 the UI itself before the token handoff can happen. Only
+        # /api requires the pairing token.
+        if not request.url.path.startswith("/api"):
+            return await call_next(request)
         supplied = _bearer(request)
         if not supplied or not hmac.compare_digest(supplied, self._token):
             return JSONResponse({"detail": "Invalid pairing token"}, status_code=401)

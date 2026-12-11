@@ -7,6 +7,13 @@ The package version is defined in `core/uskills/_version.py`.
 
 ## [Unreleased]
 
+### Fixed
+- **Workbench 配对令牌交接断链（UI 审计发现）**：静态壳（HTML/JS/资源）不再要求
+  Bearer 令牌——浏览器首次导航无法携带 Authorization 头，此前打开 `uskills workbench`
+  打印的 `?token=` 链接只会得到 401 JSON；现在壳可匿名加载，仅 `/api` 校验令牌。
+  前端从 `?token=` 读取令牌、存入 sessionStorage 并用 replaceState 从地址栏剥离。
+  新增 guard 静态壳/API 门控测试与客户端令牌回退测试。
+
 ### Changed
 - 定位收口为「个人 Skill 工作台」：README 与文档站首页改写为工作台叙事，
   平台/市场类措辞明确标注 Roadmap 状态（不删除既有工程深度内容）。

@@ -16,6 +16,8 @@ function setToken(token: string | undefined) {
 
 afterEach(() => {
   setToken(undefined);
+  window.sessionStorage.clear();
+  window.history.replaceState(null, '', '/');
   vi.unstubAllGlobals();
 });
 
@@ -55,6 +57,25 @@ describe('api client', () => {
       path: '/api/runs',
       message: expect.stringContaining('Cannot reach the local uSkill service'),
     });
+  });
+
+  it('falls back to ?token= in the URL, stores it in sessionStorage and strips it', async () => {
+    window.history.replaceState(null, '', '/?token=url-pair-9');
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ status: 'ok', version: '3.0.0' }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await api.health();
+    const [path, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(path).toBe('/api/health');
+    expect((init.headers as Headers).get('Authorization')).toBe('Bearer url-pair-9');
+    // token must not linger in the address bar
+    expect(window.location.search).toBe('');
+    expect(window.sessionStorage.getItem('uskills-workbench-token')).toBe('url-pair-9');
+
+    // subsequent navigations reuse the stored token without a URL param
+    await api.health();
+    const [, init2] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect((init2.headers as Headers).get('Authorization')).toBe('Bearer url-pair-9');
   });
 
   it('encodes query parameters and posts a JSON install preview body', async () => {

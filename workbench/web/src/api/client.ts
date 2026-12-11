@@ -32,9 +32,31 @@ export class ApiError extends Error {
   }
 }
 
+const TOKEN_STORAGE_KEY = 'uskills-workbench-token';
+
 function getToken(): string {
   if (typeof window === 'undefined') return '';
-  return window.__USKILL_TOKEN__ || '';
+  if (window.__USKILL_TOKEN__) return window.__USKILL_TOKEN__;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const fromUrl = params.get('token');
+    if (fromUrl) {
+      // Pairing tokens arrive via ?token= on the first navigation; keep them
+      // in sessionStorage and out of the address bar / browser history.
+      window.sessionStorage.setItem(TOKEN_STORAGE_KEY, fromUrl);
+      params.delete('token');
+      const query = params.toString();
+      window.history.replaceState(
+        null,
+        '',
+        window.location.pathname + (query ? `?${query}` : '') + window.location.hash,
+      );
+      return fromUrl;
+    }
+    return window.sessionStorage.getItem(TOKEN_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
 }
 
 function buildQuery(params: Record<string, string | undefined>): string {
