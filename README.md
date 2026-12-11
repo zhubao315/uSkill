@@ -13,7 +13,10 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Docs](https://img.shields.io/badge/Docs-Published-00C2CB)](https://zhubao315.github.io/uSkill/)
 
-[快速开始](#快速开始) • [文档](https://zhubao315.github.io/uSkill/) • [本地工作台](#30-秒看见你的技能库) • [贡献指南](CONTRIBUTING.md) • [安全](SECURITY.md)
+[快速开始](#快速开始) • [🌐 在线文档站](https://zhubao315.github.io/uSkill/) • [技能总览](https://zhubao315.github.io/uSkill/generated/vault-skills/) • [本地工作台](#30-秒看见你的技能库) • [Releases](https://github.com/zhubao315/uSkill/releases) • [贡献指南](CONTRIBUTING.md) • [安全](SECURITY.md)
+
+> 🌐 **在线文档站（GitHub Pages）**：<https://zhubao315.github.io/uSkill/>
+> —— 快速开始、工作台速查、技能库总览与工程日志均在此发布；本页为仓库门面。
 
 </div>
 
@@ -107,6 +110,18 @@ skill = load_skill("skills/atomic/text_keyword_extract.yaml")
 record = runtime.run(skill, {"text": "..."})
 print(record.status, record.result, record.usage, record.execution_time)
 ```
+
+## V2.1 新能力（2026-12）
+
+- **Linear 暗黑设计系统**：文档站默认暗色主题（`#08090A` 画布 / `#141517` 卡片 /
+  发丝描边 / 零投影 / indigo `#5E6AD2` 仅点亮焦点），Workbench 同步新增暗色主题；
+  亮色主题与品牌 chrome 保留。
+- **Workbench 体验修复与精修**：配对令牌交接不再断链（静态壳匿名加载 + URL 令牌
+  剥离 + replaceState 清理）；顶栏签名条、主按钮与指标卡悬停语言统一。
+- **私库技能全文检索**：`uskills find <query>` + Workbench「Vault 全文检索」面板，
+  SQLite FTS5 trigram、中文免分词、零模型零网络（黄金集召回 96.6%，28/29）。
+- **文档与数据工程化**：OG/Twitter 分享卡、README 数字 CI 门禁（`readme-stats`）、
+  私库同步质量门禁（570/570 基线）。
 
 ## V2.0 新能力（含自 1.2 起延续并强化的能力）
 

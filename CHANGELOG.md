@@ -7,43 +7,7 @@ The package version is defined in `core/uskills/_version.py`.
 
 ## [Unreleased]
 
-### Changed
-- **Linear 暗黑设计系统落地（spec 2026-12）**：文档站默认配色切换为 slate——
-  `#08090A` 画布、`#141517` 卡片、1px 8% 白描边 + 顶边微光、零投影、
-  indigo `#5E6AD2` 仅点亮焦点/活动指示（链接 tint `#8E96F8` 保证 AA）；
-  hero/终端模型/统计卡同步换装，次级按钮改中性发丝描边。
-  Workbench 新增 Linear 暗色主题：`tokens.css` 暗色块重铸（画布/表面/描边/
-  焦点 indigo），`app.css` 暗色下主按钮实色 indigo、悬停零抬升零投影、
-  顶栏签名条改 indigo 渐变；修复 `.vault-hit` 误用未定义 `--border` 变量
-  导致暗色下出现浅灰描边的缺陷。亮色主题保持不变。
-
-### Changed
-- **Workbench 视觉精修**：顶栏加品牌渐变签名条（blue→teal）；主按钮改渐变 + 悬停抬升；
-  指标卡悬停抬升 + teal 描边；与文档站 chrome 语言统一（含 reduced-motion 回退）。
-- **文档站视觉 overhaul（UI/UX 美化）**：头部/标签栏改为品牌深蓝渐变 chrome，
-  活动标签加 teal 下划线指示器（形状+颜色双重指示）；搜索框半透明白底提升对比；
-  版本/仓库元信息两模式均 ≥4.5:1；logo/favicon 换为品牌渐变 squircle + 橙色活跃点；
-  主按钮蓝→teal 渐变 + 悬停抬升；统计数字渐变字、卡片悬停抬升；统计栅格 auto-fit；
-  OG 分享卡重绘（品牌标记 + 渐变条，CJK 粗体修复）；新增 `color-scheme` meta、
-  品牌色 selection、forced-colors 与 reduced-motion 回退。修复 slate 下
-  `--md-primary-bg-color` 泄漏导致头部控件发黑的问题。
-
-### Fixed
-- **Workbench 配对令牌交接断链（UI 审计发现）**：静态壳（HTML/JS/资源）不再要求
-  Bearer 令牌——浏览器首次导航无法携带 Authorization 头，此前打开 `uskills workbench`
-  打印的 `?token=` 链接只会得到 401 JSON；现在壳可匿名加载，仅 `/api` 校验令牌。
-  前端从 `?token=` 读取令牌、存入 sessionStorage 并用 replaceState 从地址栏剥离。
-  新增 guard 静态壳/API 门控测试与客户端令牌回退测试。
-
-### Changed
-- 定位收口为「个人 Skill 工作台」：README 与文档站首页改写为工作台叙事，
-  平台/市场类措辞明确标注 Roadmap 状态（不删除既有工程深度内容）。
-- MkDocs 一级导航从 9 项收敛为 6 项（首页/入门/工作台/技能库/概念与治理/工程日志），
-  内部过程文档（PRD、验收标准、审计报告、历史 Roadmap、深度阅读）移入「工程日志」分组。
-
-### Changed
-- **站点首屏与分享卡片（P5）**：分析脚本从阻塞 `<script>` 改为 `async + fetchpriority="low"`；
-  全站补齐 Open Graph / Twitter 卡片（1200×630，`scripts/make-og-image.py` 生成并提交）。
+## [2.1.0] - 2026-12-11
 
 ### Added
 - `scripts/check-site-html.sh`：关键页 OG 完整性与分析脚本非阻塞校验，纳入 Pages 构建
@@ -67,6 +31,38 @@ The package version is defined in `core/uskills/_version.py`.
   新增 `--token-file` 选项，将配对令牌以 0600 权限写入指定文件、退出时清理；
   新增 serve 层测试 `tests/test_workbench_serve.py`（令牌生命周期、构建指引、
   端口避让、令牌唯一性，5 项）。
+
+### Changed
+- **Linear 暗黑设计系统落地（spec 2026-12）**：文档站默认配色切换为 slate——
+  `#08090A` 画布、`#141517` 卡片、1px 8% 白描边 + 顶边微光、零投影、
+  indigo `#5E6AD2` 仅点亮焦点/活动指示（链接 tint `#8E96F8` 保证 AA）；
+  hero/终端模型/统计卡同步换装，次级按钮改中性发丝描边。
+  Workbench 新增 Linear 暗色主题：`tokens.css` 暗色块重铸（画布/表面/描边/
+  焦点 indigo），`app.css` 暗色下主按钮实色 indigo、悬停零抬升零投影、
+  顶栏签名条改 indigo 渐变；修复 `.vault-hit` 误用未定义 `--border` 变量
+  导致暗色下出现浅灰描边的缺陷。亮色主题保持不变。
+- **Workbench 视觉精修**：顶栏加品牌渐变签名条（blue→teal）；主按钮改渐变 + 悬停抬升；
+  指标卡悬停抬升 + teal 描边；与文档站 chrome 语言统一（含 reduced-motion 回退）。
+- **文档站视觉 overhaul（UI/UX 美化）**：头部/标签栏改为品牌深蓝渐变 chrome，
+  活动标签加 teal 下划线指示器（形状+颜色双重指示）；搜索框半透明白底提升对比；
+  版本/仓库元信息两模式均 ≥4.5:1；logo/favicon 换为品牌渐变 squircle + 橙色活跃点；
+  主按钮蓝→teal 渐变 + 悬停抬升；统计数字渐变字、卡片悬停抬升；统计栅格 auto-fit；
+  OG 分享卡重绘（品牌标记 + 渐变条，CJK 粗体修复）；新增 `color-scheme` meta、
+  品牌色 selection、forced-colors 与 reduced-motion 回退。修复 slate 下
+  `--md-primary-bg-color` 泄漏导致头部控件发黑的问题。
+- 定位收口为「个人 Skill 工作台」：README 与文档站首页改写为工作台叙事，
+  平台/市场类措辞明确标注 Roadmap 状态（不删除既有工程深度内容）。
+- MkDocs 一级导航从 9 项收敛为 6 项（首页/入门/工作台/技能库/概念与治理/工程日志），
+  内部过程文档（PRD、验收标准、审计报告、历史 Roadmap、深度阅读）移入「工程日志」分组。
+- **站点首屏与分享卡片（P5）**：分析脚本从阻塞 `<script>` 改为 `async + fetchpriority="low"`；
+  全站补齐 Open Graph / Twitter 卡片（1200×630，`scripts/make-og-image.py` 生成并提交）。
+
+### Fixed
+- **Workbench 配对令牌交接断链（UI 审计发现）**：静态壳（HTML/JS/资源）不再要求
+  Bearer 令牌——浏览器首次导航无法携带 Authorization 头，此前打开 `uskills workbench`
+  打印的 `?token=` 链接只会得到 401 JSON；现在壳可匿名加载，仅 `/api` 校验令牌。
+  前端从 `?token=` 读取令牌、存入 sessionStorage 并用 replaceState 从地址栏剥离。
+  新增 guard 静态壳/API 门控测试与客户端令牌回退测试。
 
 ## [2.0.0] - 2026-11-13
 
