@@ -13,7 +13,13 @@ The package version is defined in `core/uskills/_version.py`.
 - MkDocs 一级导航从 9 项收敛为 6 项（首页/入门/工作台/技能库/概念与治理/工程日志），
   内部过程文档（PRD、验收标准、审计报告、历史 Roadmap、深度阅读）移入「工程日志」分组。
 
+### Changed
+- **站点首屏与分享卡片（P5）**：分析脚本从阻塞 `<script>` 改为 `async + fetchpriority="low"`；
+  全站补齐 Open Graph / Twitter 卡片（1200×630，`scripts/make-og-image.py` 生成并提交）。
+
 ### Added
+- `scripts/check-site-html.sh`：关键页 OG 完整性与分析脚本非阻塞校验，纳入 Pages 构建
+  （非阻塞）；`docs/site-baseline.md` 记录性能基线与复测方法。
 - **同步质量门禁（P4）**：`scripts/vault_quality_report.py` 批量校验 私库 570 个
   SKILL.md 包的结构（`uskills validate` 目录模式不识别 SKILL.md 包，故独立实现）；
   `scripts/check-sync-quality.sh` 本地/CI 共用入口；每周同步工作流在推送前运行该门禁，

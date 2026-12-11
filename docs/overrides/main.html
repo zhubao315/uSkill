@@ -3,6 +3,16 @@
 {% block extrahead %}
   {{ super() }}
   <meta name="referrer" content="strict-origin-when-cross-origin" />
+  {# Open Graph / Twitter cards — og-card.png rendered by scripts/make-og-image.py #}
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="uSkill" />
+  <meta property="og:title" content="{{ page.title or config.site_name }}" />
+  <meta property="og:description" content="{{ config.site_description }}" />
+  <meta property="og:url" content="{{ page.canonical_url }}" />
+  <meta property="og:image" content="{{ config.site_url }}assets/images/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <script>
     window.ZHUBAO_ANALYTICS_CONFIG = {
       site_id: 'uSkill',
@@ -11,4 +21,5 @@
       spa: true
     };
   </script>
+  <script src="{{ base_url }}/js/zhubao-analytics.js" async fetchpriority="low"></script>
 {% endblock %}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#0b1d33"/>
+  <rect x="0" y="616" width="1200" height="14" fill="#00C2CB"/>
+  <g transform="translate(80, 150) scale(2.34375)">
+    <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#A5D6FF;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#FFFFFF;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+
+  <!-- Squircle Background -->
+  <rect x="0" y="0" width="128" height="128" rx="28" fill="#121212" />
+
+  <!-- Minimalist S Symbol -->
+  <g transform="translate(32, 32)">
+    <!-- Top Part -->
+    <path d="M48 6 C28 6 16 18 16 32 C16 46 28 50 40 54 C52 58 60 62 60 76 C60 90 48 102 28 102" fill="none" stroke="url(#shieldGrad)" stroke-width="14" stroke-linecap="round" transform="scale(0.5) translate(16, 16)"/>
+    <!-- Bottom Part -->
+    <path d="M16 98 C36 98 48 86 48 72 C48 58 36 54 24 50 C12 46 4 42 4 28 C4 14 16 2 36 2" fill="none" stroke="url(#shieldGrad)" stroke-width="14" stroke-linecap="round" transform="scale(0.5) translate(16, 16)"/>
+  </g>
+  
+  <!-- Glossy Reflection (Subtle) -->
+  <path d="M28 15 Q64 5 100 15" fill="none" stroke="white" stroke-width="1" stroke-opacity="0.1" stroke-linecap="round" />
+  </g>
+  <text x="80" y="470" font-family="DejaVu Sans, sans-serif" font-size="72" font-weight="700" fill="#ffffff">uSkill</text>
+  <text x="80" y="530" font-family="DejaVu Sans, sans-serif" font-size="34" fill="#9fb3c8">个人 Skill 工作台 · 开放标准 · 受治理运行时 · 证据化评测</text>
+</svg>

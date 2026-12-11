@@ -35,6 +35,9 @@ jobs:
           python cli/uskills_cli.py index skills --output docs/generated/skills-index.md
       - name: Build site
         run: mkdocs build
+      - name: Static site check (OG tags, non-blocking analytics)
+        continue-on-error: true
+        run: bash scripts/check-site-html.sh site
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

@@ -67,8 +67,8 @@ extra_css:
   - assets/stylesheets/extra.css
   - assets/stylesheets/landing.css
 
-extra_javascript:
-  - js/zhubao-analytics.js
+# 分析脚本改由 docs/overrides/main.html 以 async + fetchpriority=low 注入，
+# 不再走 extra_javascript（那是阻塞式 <script>，拖慢首屏）。
 
 markdown_extensions:
   # Standard extensions
