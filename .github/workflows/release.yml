@@ -18,8 +18,9 @@ jobs:
           python-version: "3.12"
       - name: Verify tag matches package version
         run: |
-          python -m pip install --quiet build
-          VERSION=$(python -c "import core.uskills._version as v; print(v.__version__)")
+          # 直接解析 _version.py（ast），不 import 包：__init__ 链依赖
+          # PyYAML/pydantic 等运行期依赖，runner 仅装 build 会 ImportError。
+          VERSION=$(python -c "import ast; t=ast.parse(open('core/uskills/_version.py').read()); print(next(n.value.value for n in t.body if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', None) == '__version__'))")
           TAG="${GITHUB_REF_NAME#v}"
           if [ "$VERSION" != "$TAG" ]; then
             echo "tag $TAG != package version $VERSION" && exit 1

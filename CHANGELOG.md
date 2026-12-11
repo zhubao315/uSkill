@@ -7,6 +7,12 @@ The package version is defined in `core/uskills/_version.py`.
 
 ## [Unreleased]
 
+### Fixed
+- **Release workflow 版本校验去依赖化**：`Verify tag matches package version`
+  此前 `import core.uskills._version` 会触发 `core/uskills/__init__` 的 PyYAML/
+  pydantic 依赖链，而 runner 仅安装 build，导致 tag 发布失败（v2.1.0 首次触发）；
+  改为 ast 直接解析 `_version.py`，零依赖校验 tag 与包版本一致。
+
 ## [2.1.0] - 2026-12-11
 
 ### Added
