@@ -29,21 +29,22 @@ theme:
     - announce.dismiss
 
   palette:
-    # Light mode
-    - scheme: default
-      primary: custom blue
-      accent: custom teal
-      toggle:
-        icon: material/brightness-7
-        name: Switch to dark mode
-    
-    # Dark mode
+    # Linear-style dark is the default presentation (spec 2026-12:
+    # #08090A canvas, hairline borders, indigo focus only).
     - scheme: slate
       primary: custom blue
       accent: custom teal
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
+    
+    # Light mode remains available via the toggle
+    - scheme: default
+      primary: custom blue
+      accent: custom teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
 
   font:
     text: Inter

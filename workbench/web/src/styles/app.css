@@ -1475,7 +1475,7 @@ a {
   flex-direction: column;
   gap: 4px;
   padding: 10px 12px;
-  border: 1px solid var(--border, #e2e8f0);
+  border: 1px solid var(--line);
   border-radius: 8px;
 }
 
@@ -1493,4 +1493,35 @@ a {
 .vault-hit-snippet {
   margin: 0;
   font-size: 0.85rem;
+}
+
+/* --------------------------------------------------------------------------
+   Linear dark treatment (spec 2026-12): #08090A canvas + #141517 cards come
+   from tokens.css. Here: indigo-only lighting, hairline hovers, zero drop
+   shadows, no lift. The light theme keeps the brand blue → teal signature.
+   -------------------------------------------------------------------------- */
+
+:root[data-theme='dark'] .topbar::before {
+  background: linear-gradient(90deg, #5e6ad2 0%, #8e96f8 100%);
+}
+
+:root[data-theme='dark'] .btn--primary {
+  background: #5e6ad2;
+}
+
+:root[data-theme='dark'] .btn--primary:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: none;
+  box-shadow: none;
+}
+
+:root[data-theme='dark'] .metric:hover {
+  transform: none;
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
+/* Indigo focus ring on every focusable surface in dark */
+:root[data-theme='dark'] :focus-visible {
+  outline-color: var(--focus);
 }

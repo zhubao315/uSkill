@@ -51,25 +51,29 @@
    the root element, silently disabling the slate palette. */
 :root[data-md-color-scheme="slate"],
 [data-md-color-scheme="slate"] {
-  --md-primary-fg-color: #4D8FD6;
-  --md-primary-fg-color--light: #7AADF0;
-  --md-primary-fg-color--dark: #005FB8;
-  --md-primary-bg-color: #121212;
-  --md-primary-bg-color--light: #1E1E1E;
+  /* Linear dark system (spec 2026-12): #08090A canvas, #141517 surfaces,
+     hairline 8%-white borders, zero drop shadows, #5E6AD2 only for focus. */
+  --md-primary-fg-color: #8e96f8; /* link tint: AA-safe on #08090A */
+  --md-primary-fg-color--light: #a5abff;
+  --md-primary-fg-color--dark: #5e6ad2;
+  --md-primary-bg-color: #141517; /* card surface — never chrome foreground */
+  --md-primary-bg-color--light: #1a1b1e;
 
-  --md-accent-fg-color: #00E5EF;
-  --md-accent-bg-color: #121212;
-  --md-accent-bg-color--light: #1A2A2A;
+  --md-accent-fg-color: #8e96f8;
+  --md-accent-bg-color: #141517;
+  --md-accent-bg-color--light: #1a1b1e;
 
-  --md-accent2-fg-color: #FFA500;
+  --md-accent2-fg-color: #ff9d2e; /* semantic warning/risk: data, not chrome */
 
-  --md-default-fg-color: #E0E0E0;
-  --md-default-fg-color--light: #B0B0B0;
-  --md-default-fg-color--lighter: #808080;
-  --md-default-bg-color: #121212;
+  --md-default-fg-color: #ececef;
+  --md-default-fg-color--light: #9ca0a8;
+  --md-default-fg-color--lighter: #6b6f76;
+  --md-default-bg-color: #08090a;
 
-  /* Chrome foreground on the dark navy header: near-white, not card black */
-  --md-header-fg-color: #e8f1fa;
+  --md-code-bg-color: #141517;
+
+  /* Chrome foreground on the black header */
+  --md-header-fg-color: #ececef;
 }
 
 /* --------------------------------------------------------------------------
@@ -602,4 +606,86 @@ code, pre, .highlight {
   .md-typeset .md-button--primary:hover {
     transform: none;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Linear dark chrome & surfaces (slate) — spec 2026-12:
+   #08090A canvas · #141517 cards · zero drop shadows · 1px 8% white stroke
+   + top-edge micro-glow · #5E6AD2 only lights focus/active
+   -------------------------------------------------------------------------- */
+
+/* Flat black chrome, hairline separators — no gradient, no shadow */
+[data-md-color-scheme="slate"] .md-header {
+  background: #08090a;
+  box-shadow: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-md-color-scheme="slate"] .md-tabs {
+  background: #08090a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-md-color-scheme="slate"] .md-tabs .md-tabs__item--active > .md-tabs__link {
+  box-shadow: inset 0 -2px 0 0 #5e6ad2;
+}
+
+[data-md-color-scheme="slate"] .md-header .md-search__input {
+  background: #141517;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-md-color-scheme="slate"] .md-header .md-search__input:focus,
+[data-md-color-scheme="slate"] .md-header .md-search__input:focus-visible {
+  background: #1a1b1e;
+  border-color: #5e6ad2;
+}
+
+/* Indigo is the only lighting color: focus ring + selection */
+[data-md-color-scheme="slate"] :focus-visible {
+  outline-color: #5e6ad2;
+}
+
+[data-md-color-scheme="slate"] ::selection {
+  background: rgba(94, 106, 210, 0.4);
+}
+
+/* Containers: 1px 8% white stroke + top-edge micro-glow, zero drop shadow */
+[data-md-color-scheme="slate"] .md-typeset .us-stat,
+[data-md-color-scheme="slate"] .md-typeset .us-why-card,
+[data-md-color-scheme="slate"] .md-typeset .us-cell,
+[data-md-color-scheme="slate"] .md-typeset .card,
+[data-md-color-scheme="slate"] .md-typeset pre {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(120% 90% at 50% -40%, rgba(255, 255, 255, 0.05), transparent 62%),
+    #141517;
+  box-shadow: none;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .us-stat:hover,
+[data-md-color-scheme="slate"] .md-typeset .us-why-card:hover,
+[data-md-color-scheme="slate"] .md-typeset .us-cell:hover,
+[data-md-color-scheme="slate"] .md-typeset .card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: none;
+}
+
+/* Neutral eyebrow pills in dark (no brand tint) */
+[data-md-color-scheme="slate"] .md-typeset .us-eyebrow {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ececef;
+}
+
+/* Inter tight tracking + tabular numerals on data-dense surfaces */
+.md-typeset .us-stat strong,
+.md-typeset table {
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3 {
+  letter-spacing: -0.02em;
 }

@@ -8,6 +8,16 @@ The package version is defined in `core/uskills/_version.py`.
 ## [Unreleased]
 
 ### Changed
+- **Linear 暗黑设计系统落地（spec 2026-12）**：文档站默认配色切换为 slate——
+  `#08090A` 画布、`#141517` 卡片、1px 8% 白描边 + 顶边微光、零投影、
+  indigo `#5E6AD2` 仅点亮焦点/活动指示（链接 tint `#8E96F8` 保证 AA）；
+  hero/终端模型/统计卡同步换装，次级按钮改中性发丝描边。
+  Workbench 新增 Linear 暗色主题：`tokens.css` 暗色块重铸（画布/表面/描边/
+  焦点 indigo），`app.css` 暗色下主按钮实色 indigo、悬停零抬升零投影、
+  顶栏签名条改 indigo 渐变；修复 `.vault-hit` 误用未定义 `--border` 变量
+  导致暗色下出现浅灰描边的缺陷。亮色主题保持不变。
+
+### Changed
 - **Workbench 视觉精修**：顶栏加品牌渐变签名条（blue→teal）；主按钮改渐变 + 悬停抬升；
   指标卡悬停抬升 + teal 描边；与文档站 chrome 语言统一（含 reduced-motion 回退）。
 - **文档站视觉 overhaul（UI/UX 美化）**：头部/标签栏改为品牌深蓝渐变 chrome，
