@@ -303,9 +303,11 @@ class VaultSearchIndex:
 def _cosine(a: Sequence[float], b: Sequence[float]) -> float:
     if not a or len(a) != len(b):
         return 0.0
-    dot = sum(x * y for x, y in zip(a, b, strict=False))
-    na = sum(x * x for x in a) ** 0.5
-    nb = sum(y * y for y in b) ** 0.5
+    dot = 0.0
+    for x, y in zip(a, b, strict=False):
+        dot += float(x) * float(y)
+    na = sum(float(x) * float(x) for x in a) ** 0.5
+    nb = sum(float(y) * float(y) for y in b) ** 0.5
     if na == 0 or nb == 0:
         return 0.0
-    return dot / (na * nb)
+    return float(dot / (na * nb))
