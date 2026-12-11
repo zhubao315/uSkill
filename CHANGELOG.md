@@ -5,6 +5,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 The package version is defined in `core/uskills/_version.py`.
 
+## [Unreleased]
+
+### Changed
+- 定位收口为「个人 Skill 工作台」：README 与文档站首页改写为工作台叙事，
+  平台/市场类措辞明确标注 Roadmap 状态（不删除既有工程深度内容）。
+- MkDocs 一级导航从 9 项收敛为 6 项（首页/入门/工作台/技能库/概念与治理/工程日志），
+  内部过程文档（PRD、验收标准、审计报告、历史 Roadmap、深度阅读）移入「工程日志」分组。
+
+### Added
+- `scripts/readme-stats.sh` + `scripts/check-readme-stats.sh`：README 中的技能数与
+  私库同步数以实测为准（skills=9、vault=570、tests 仅打印），新增 CI job
+  `readme-stats` 校验一致性，防止文档数字漂移。
+
 ## [2.0.0] - 2026-11-13
 
 > 勘误（2026-12-11）：本条目日期 2026-11-13 为变更定稿日；GitHub Release `v2.0.0`

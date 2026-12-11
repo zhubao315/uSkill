@@ -9,14 +9,14 @@ hide:
 
 <div class="us-hero-inner" markdown>
 
-<div class="us-hero-badge">uSkill 2.0 已发布 · 向后兼容是契约</div>
+<div class="us-hero-badge">个人 Skill 工作台 · 技能库每周从私库自动同步</div>
 
-# Agent <span class="us-grad">技能工程</span>平台
+# 个人 <span class="us-grad">Skill</span> 工作台
 
-把历史 SOP、Prompt 与专家经验，变成**可构建、可执行、可评测、可治理、可分发**
-的标准化技能资产——全流程有产物、有门禁、有证据。
+一个人自建、自治理、自进化的技能资产系统：把历史 SOP、Prompt 与专家经验，
+变成**可构建、可执行、可评测、可治理、可分发**的标准化技能资产——全流程有产物、有门禁、有证据。
 
-开放标准兼容（Agent Skills）· 受治理运行时 · 证据化评测 · L0–L4 风险分级
+开放标准兼容（Agent Skills）· 受治理运行时 · 证据化评测 · L0–L4 风险分级 · [本地工作台 UI](workbench/HOW-TO-USE.md)
 
 <div class="us-hero-ctas" markdown>
 
@@ -48,6 +48,7 @@ hide:
 
 <div class="us-stats" markdown>
 
+<div class="us-stat"><strong><a href="generated/vault-skills.md">570+</a></strong><span>项个人技能库资产，每周从私库自动同步（以技能总览页为准）</span></div>
 <div class="us-stat"><strong>301</strong><span>项测试，2026-11-26 本地实测全部通过（MockProvider）</span></div>
 <div class="us-stat"><strong>80%</strong><span>覆盖率门禁下限（见 ci.yml）；实际百分比以最新 CI 报告为准</span></div>
 <div class="us-stat"><strong>6</strong><span>Provider：OpenAI / Anthropic / 兼容网关 / Ollama…</span></div>

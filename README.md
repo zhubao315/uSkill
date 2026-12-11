@@ -2,9 +2,9 @@
 
 <img src="docs/assets/images/logo.svg" alt="uSkill Logo" width="360">
 
-**uSkill — Agent Skill Engineering Platform**
+**uSkill — 个人 Skill 工作台**
 
-开放标准 · 可治理运行时 · 证据驱动的持续进化
+一个人自建、自治理、自进化的技能资产系统：本地技能库、受治理运行时、证据化评测与本地工作台 UI。
 以驾驭工程为方法论，让 AI 技能：可定义 → 可发现 → 可调用 → 可执行 → 可验证 → 可追溯 → 可治理。
 
 [![CI](https://github.com/zhubao315/uSkill/actions/workflows/ci.yml/badge.svg)](https://github.com/zhubao315/uSkill/actions/workflows/ci.yml)
@@ -13,11 +13,28 @@
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Docs](https://img.shields.io/badge/Docs-Published-00C2CB)](https://zhubao315.github.io/uSkill/)
 
-[快速开始](#快速开始) • [文档](https://zhubao315.github.io/uSkill/) • [贡献指南](CONTRIBUTING.md) • [安全](SECURITY.md)
+[快速开始](#快速开始) • [文档](https://zhubao315.github.io/uSkill/) • [本地工作台](#30-秒看见你的技能库) • [贡献指南](CONTRIBUTING.md) • [安全](SECURITY.md)
 
 </div>
 
 ---
+
+## 30 秒看见你的技能库
+
+安装后三条命令，无需任何 API Key（MockProvider 驱动）：
+
+```bash
+pip install -e ".[dev]"
+uskills validate skills/   # 校验全部技能资产
+uskills list               # 注册中心清单（含健康退出码）
+uskills doctor             # 环境与全部存量资产体检
+```
+
+仓库自带 **9** 项技能资产；个人技能库每周从私库自动同步，当前 **570** 项
+（见[技能总览](https://zhubao315.github.io/uSkill/generated/vault-skills/)）。
+本地工作台 UI（React + FastAPI，只读、安装需 CLI 批准）见 [Workbench 使用速查](docs/workbench/HOW-TO-USE.md)。
+
+> 数字口径：以上数量由 `scripts/readme-stats.sh` 实测生成，CI 会校验 README 与实测一致。
 
 ## 这是什么
 

@@ -114,42 +114,40 @@ plugins:
   - search:
       lang: zh
 
+# 一级导航 ≤6 项：首页 / 入门 / 工作台 / 技能库 / 概念与治理 / 工程日志。
+# 内部过程文档（PRD、验收标准、审计报告、历史 Roadmap）统一收入「工程日志」。
 nav:
   - 首页: index.md
   - 入门:
       - 快速开始: quickstart.md
       - 从 1.x 迁移到 2.0: migration.md
-  - 概念与架构:
+  - 工作台:
+      - 怎么用（速查）: workbench/HOW-TO-USE.md
+      - Workbench MVP: workbench/WORKBENCH_MVP.md
+      - 路线图（3.0）: workbench/ROADMAP_3.0.md
+  - 技能库:
+      - 个人技能库总览（私库同步）: generated/vault-skills.md
+      - 仓库技能索引: generated/skills-index.md
+      - 技能分类: skills.md
+      - 驾驭示例: skill-creator-case.md
+  - 概念与治理:
       - 架构: architecture.md
       - Schema: schema.md
       - Agent Skills 标准: agent-skills.md
       - Skill Builder: builder.md
       - 运行时: runtime.md
-  - 指南:
       - 评测与治理: evaluation.md
       - Registry 与分发: distribution.md
-      - 技能分类: skills.md
-      - 驾驭示例: skill-creator-case.md
-      - 技能库: generated/skills-index.md
-  - 参考:
       - CLI 参考: cli.md
-      - 路线图（3.0）: workbench/ROADMAP_3.0.md
-      - 验收标准: workbench/ACCEPTANCE_CRITERIA.md
-  - 个人技能库（私库同步）:
-      - 技能总览: generated/vault-skills.md
-  - 深度阅读成果:
-      - 四书五经·强力研读: reading/sishu-wujing-deep-reading.md
-  - 产品工作台（Phase 0）:
+  - 工程日志:
       - PRD: workbench/PRD.md
       - 产品章程: workbench/PRODUCT_CHARTER.md
-      - 架构: workbench/ARCHITECTURE.md
+      - 验收标准: workbench/ACCEPTANCE_CRITERIA.md
+      - 工作台架构: workbench/ARCHITECTURE.md
       - 信息架构: workbench/INFORMATION_ARCHITECTURE.md
       - 数据模型: workbench/DATA_MODEL.md
       - 安全模型: workbench/SECURITY_MODEL.md
       - Agent 连接器: workbench/AGENT_CONNECTORS.md
-      - Workbench MVP: workbench/WORKBENCH_MVP.md
-      - 怎么用（速查）: workbench/HOW-TO-USE.md
-  - 历史档案（只读快照）:
       - Roadmap（2.0 前）: roadmap.md
       - ROADMAP 2.0（已完成任务书）: ROADMAP_2.0.md
       - 审计报告 · 仓库: audit/REPOSITORY_AUDIT.md
@@ -158,3 +156,4 @@ nav:
       - 审计报告 · 安全: audit/SECURITY_AUDIT.md
       - 审计报告 · 测试覆盖: audit/TEST_COVERAGE_AUDIT.md
       - 审计报告 · 生态对比: audit/ECOSYSTEM_COMPARISON.md
+      - 深度阅读 · 四书五经: reading/sishu-wujing-deep-reading.md
