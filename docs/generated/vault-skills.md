@@ -6,7 +6,7 @@ description: 从私有 Obsidian 仓库同步的 570 个个人技能 · 自动生
 # 个人技能库 · 570 个技能
 
 > 本页由 `scripts/sync_private_skills.mjs` 自动生成，来源：`zhubao315/obsidian-vault@main:02-BUILD/22-uSkill`。
-> 生成时间：2026-12-07T14:09:32.314Z。所有条目是**个人技能资产**，标记为 `untrusted`；脚本永不自动执行。
+> 生成时间：2026-12-14T20:01:06.114Z。所有条目是**个人技能资产**，标记为 `untrusted`；脚本永不自动执行。
 
 <div class="vault-filter">
   <input id="vault-search" type="search" placeholder="搜索技能名称…" />
