@@ -566,6 +566,16 @@
   border-radius: 0.85rem;
   border: 1px solid var(--md-default-fg-color--lightest);
   background: var(--md-default-bg-color);
+  /* 移动端防溢出（2026-12-15 全站回归：390px 视口下代码块把卡片撑到 643px）：
+     grid item 默认 min-width:auto 会被 pre 的 min-content 撑开。 */
+  min-width: 0;
+  max-width: 100%;
+}
+
+.md-typeset .us-step pre,
+.md-typeset .us-step .highlight {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .md-typeset .us-step h3 {
