@@ -1,6 +1,6 @@
 # Agent Gateway 部署计划（DEPLOYMENT_PLAN.md）
 
-状态：**PENDING**——代码与测试就绪（15/15），但**没有已批准的服务器环境**之前不部署。静态 GitHub Pages 永远不承载密钥（任务书红线）。
+状态：**已部署（2026-12-15，服务器 rofine-gpu-02）· Smoke Test 6/6 通过**（见文末部署记录）。静态 GitHub Pages 永远不承载密钥（任务书红线）。
 
 ## 1. 目标形态（按优先级）
 
@@ -62,3 +62,29 @@ WantedBy=multi-user.target
 - 日志：uvicorn access log + AuditLogger（.uskills/gateway/audit.jsonl）。
 - 巡检：周巡检脚本加 `/healthz` 探测（version 与 uSkill Release 对账）。
 - 升级：跟 uSkill Release 走；契约字段只增不减（API_CONTRACT 兼容性承诺）。
+
+---
+
+## 6. 部署记录（2026-12-15，用户批准：「先跑在这台服务器上」）
+
+- **主机**：rofine-gpu-02（Ubuntu 26.04.1，内网 192.168.1.8/23，公网 219.142.87.234）
+- **监听**：`127.0.0.1:8931`（仅回环——公网不可直达，需反代/Tailscale 才对外，当前未开）
+- **模式**：`PRIVATE_NETWORK` + operator bearer token（`/etc/uskill/gateway.env`，600 权限；副本在 root 家目录供运维）
+- **服务**：systemd `uskills-gateway`（enable 开机自启，Restart=on-failure）
+- **venv**：`/oc/repos/uSkill/.venv-gateway`，`pip install -e ".[gateway,llm,dev]"`
+- **已知简化（诚实记录）**：单元以 root 运行（当前服务器为个人独占环境）；硬化路径 = 专用低权用户 + ProtectSystem=strict，随 v1.1 一起做。TLS/反代未配置（回环绑定下暂无暴露面）。
+
+### Smoke Test 结果（全部实测，非模拟）
+
+| # | 检查 | 结果 |
+|---|---|---|
+| 1 | `GET /healthz`（无 token） | ✅ 200 `{"status":"ok","version":"2.2.0","mode":"PRIVATE_NETWORK","execution":"read-only","skills_indexed":9,"agents_loaded":false}` |
+| 2 | `GET /v1/skills`（无 token） | ✅ 401 `unauthorized`（带 request_id） |
+| 3 | `GET /v1/skills`（带 token） | ✅ 200，返回真实技能资产 |
+| 4 | `POST /v1/tasks`「校验一批技能的结构与契约」 | ✅ 201 `ROUTED`，命中 `uskill-governance-execution-guard`（score 2.0 + 依据），**`execution: NOT_STARTED`** 诚实字段在 |
+| 5 | `GET /v1/events` 读回第 4 步动作 | ✅ `gateway.task_routed` 已入审计 |
+| 6 | 限流 121 连发 | ✅ 窗口内 200，超额 429（含 Retry-After） |
+
+**Smoke 期间修出一个真 bug**：bearer 中间件把设计为公开的 `/healthz` 也拦了——修复（PUBLIC_PATHS 豁免）+ 契约测试后复跑通过（uSkill `7b61fdb`）。
+
+**主站前端状态**：`GATEWAY_URL` 保持为空（诚实的「未配置」态）——Gateway 现仅回环可达，公网访问者探测任何地址都只会得到假阴性；待反代/Tailscale 暴露公开 healthz 基址后再启用探测。
