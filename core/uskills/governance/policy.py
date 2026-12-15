@@ -18,6 +18,36 @@ class Permission(StrEnum):
     sensitive_data = "sensitive_data"
 
 
+class AccessTier(StrEnum):
+    """Four-tier operation risk model (evolution R3, additive to Permission).
+
+    Permission answers *what resource class* an operation touches;
+    AccessTier answers *how much a workflow step may change*. Tiers are
+    declared per tool/step and enforced together with PermissionPolicy:
+    a tier that requires approval never runs without an explicit grant.
+    """
+
+    read_only = "read_only"
+    write_with_approval = "write_with_approval"
+    privileged = "privileged"
+    destructive = "destructive"
+
+
+#: Tiers that must never execute without an explicit approval decision.
+APPROVAL_REQUIRED_TIERS = frozenset(
+    {
+        AccessTier.write_with_approval,
+        AccessTier.privileged,
+        AccessTier.destructive,
+    }
+)
+
+
+def requires_approval(tier: AccessTier | str) -> bool:
+    """True when a tier may not execute without explicit approval."""
+    return AccessTier(tier) in APPROVAL_REQUIRED_TIERS
+
+
 @dataclass
 class PermissionPolicy:
     """Least-privilege permission allowlist enforced at runtime.
@@ -45,4 +75,4 @@ class PermissionPolicy:
             return False
 
 
-__all__ = ["Permission", "PermissionPolicy"]
+__all__ = ["Permission", "PermissionPolicy", "AccessTier", "APPROVAL_REQUIRED_TIERS", "requires_approval"]

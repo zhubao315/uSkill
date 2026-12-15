@@ -37,20 +37,28 @@ def register_mcp_tool(
     permission: Permission = Permission.network,
     idempotent: bool = False,
     timeout: float | None = 30.0,
+    risk_tier: str | None = None,
     prefix: str = "mcp",
 ) -> ToolDef:
-    """Register one MCP tool declaration: {name, description, inputSchema}.
+    """Register one MCP tool declaration: {name, description, inputSchema, outputSchema}.
 
     ``dispatch(name, arguments)`` is the caller's bridge to the MCP client
-    session (e.g. ``session.call_tool``).
+    session (e.g. ``session.call_tool``). ``risk_tier`` optionally records
+    the governance tier (see :class:`AccessTier`) in tool metadata so
+    approval gates can be enforced by callers; it never relaxes ``permission``.
     """
     name = str(tool_spec.get("name", "")).strip()
     if not name:
         raise ValueError("MCP tool spec requires a non-empty 'name'")
     input_schema = tool_spec.get("inputSchema") or tool_spec.get("input_schema")
+    output_schema = tool_spec.get("outputSchema") or tool_spec.get("output_schema")
 
     def handler(payload: dict[str, Any]) -> Any:
         return dispatch(name, dict(payload))
+
+    metadata: dict[str, Any] = {"source": "mcp", "mcp_name": name}
+    if risk_tier is not None:
+        metadata["risk_tier"] = str(risk_tier)
 
     tool = ToolDef(
         id=f"{prefix}:{name}",
@@ -58,9 +66,10 @@ def register_mcp_tool(
         func=handler,
         permission=permission,
         input_schema=input_schema if isinstance(input_schema, dict) else None,
+        output_schema=output_schema if isinstance(output_schema, dict) else None,
         timeout=timeout,
         idempotent=idempotent,
-        metadata={"source": "mcp", "mcp_name": name},
+        metadata=metadata,
     )
     registry.register(tool)
     return tool

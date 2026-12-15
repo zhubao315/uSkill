@@ -7,6 +7,28 @@ The package version is defined in `core/uskills/_version.py`.
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-15
+
+### Added
+- **Task Router（确定性可解释路由）**：`core/uskills/router.py`——任务文本 →
+  技能匹配的纯 Python 计分路由（name/tag/分类/描述四级权重，Latin 词元 +
+  CJK 双字组，无模型无网络）；每个匹配附 `reasons` 解释命中依据；无命中时
+  如实返回 `fallback` 而非最近猜测。新增 7 项测试。
+- **Workflow Orchestration（跨技能编排）**：`core/uskills/orchestrator.py`——
+  顺序工作流计划（`WorkflowPlan/WorkflowStep`）、审批门（未授权步骤记为
+  `denied` 而非静默跳过）、JSON 检查点（`WorkflowRun.save/load`）、失败即停
+  且错误原样记录、`resume` 只重跑未成功步骤、步间取消。执行器注入式设计，
+  完全离线可测。新增 8 项测试。
+- **Agent Registry（Agent 声明注册）**：`core/uskills/agent_registry.py`——
+  `AgentRecord/AgentRegistry` 严格校验（id slug、L0–L4、审计状态词表），
+  默认取最弱诚实状态（DOCUMENTED/L0），支持 JSON 文件加载与确定性搜索。
+  新增 4 项测试。
+- **四级权限模型**：`governance/policy.py` 新增 `AccessTier`
+  （read_only / write_with_approval / privileged / destructive）与
+  `requires_approval()`；与既有粗粒度 `Permission` 并存（增量、不破坏兼容）。
+- **MCP 工具元数据补全**：`adapters/mcp_bridge.py` 现映射 `outputSchema`
+  并支持 `risk_tier` 元数据（不放宽 permission 默认最小权限）。
+
 ### Fixed
 - **Release workflow 版本校验去依赖化**：`Verify tag matches package version`
   此前 `import core.uskills._version` 会触发 `core/uskills/__init__` 的 PyYAML/
