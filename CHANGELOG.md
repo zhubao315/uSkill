@@ -7,6 +7,12 @@ The package version is defined in `core/uskills/_version.py`.
 
 ## [Unreleased]
 
+### Added
+- **CLI `uskills route`（易用性 U2）**：任务自由文本 → 技能匹配的命令化入口，
+  复用 `TaskRouter` 确定性计分；输出含分数与命中依据（`· tag 'code' (+3.0)`），
+  `--json` 供脚本消费；无命中如实退出码 1 并提示替代命令，不返回最近猜测。
+  新增 3 项 CLI 测试（共 342 项全绿）。
+
 ## [2.2.0] - 2026-12-15
 
 ### Added

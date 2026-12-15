@@ -465,6 +465,28 @@ def cmd_search(args: argparse.Namespace) -> int:
     return 0 if hits else 1
 
 
+def cmd_route(args: argparse.Namespace) -> int:
+    """Route a free-text task to skills: deterministic, explainable scoring."""
+    from core.uskills.registry import SkillRegistryV3
+    from core.uskills.router import TaskRouter
+
+    registry = SkillRegistryV3(args.path)
+    registry.load()
+    router = TaskRouter(registry.all_records(), threshold=args.threshold)
+    result = router.route(args.query, limit=args.limit)
+    if args.json:
+        print(json.dumps(result.to_dict(), indent=2, ensure_ascii=False))
+    else:
+        if result.fallback:
+            print(f"no skill cleared threshold {result.threshold} for {args.query!r}")
+            print("hint: try different wording, lower --threshold, or `uskills search`")
+        for m in result.matches:
+            print(f"  {m.skill_id}  score={m.score}  {m.name}")
+            for reason in m.reasons:
+                print(f"      · {reason}")
+    return 0 if not result.fallback else 1
+
+
 def cmd_package(args: argparse.Namespace) -> int:
     """Package a skill into a verifiable zip with checksums."""
     from core.uskills.packaging import package_skill
@@ -1284,6 +1306,17 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--limit", type=int, default=50)
     p.add_argument("--json", action="store_true")
     p.set_defaults(func=cmd_search)
+
+    p = sub.add_parser(
+        "route",
+        help="Route a task description to skills (deterministic, explainable).",
+    )
+    p.add_argument("query", help="Free-text task, e.g. '帮我做跑步训练复盘'")
+    p.add_argument("path", default="skills", nargs="?")
+    p.add_argument("--limit", type=int, default=5)
+    p.add_argument("--threshold", type=float, default=2.0)
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(func=cmd_route)
 
     p = sub.add_parser(
         "find",

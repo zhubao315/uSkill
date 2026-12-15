@@ -384,3 +384,25 @@ class TestGovernanceCommands:
         out = capsys.readouterr().out
         assert "sk-secret-999" not in out and "REDACTED" in out
         assert run_cli(monkeypatch, "audit", str(tmp_path / "missing.jsonl")) == 1
+
+
+class TestRouteCommand:
+    def test_route_finds_skill_with_reasons(self, monkeypatch: pytest.MonkeyPatch, capsys) -> None:
+        assert run_cli(monkeypatch, "route", "code review", "skills") == 0
+        out = capsys.readouterr().out
+        assert "code-review" in out
+        assert "score=" in out and "·" in out  # explainable reasons printed
+
+    def test_route_json_shape(self, monkeypatch: pytest.MonkeyPatch, capsys) -> None:
+        assert run_cli(monkeypatch, "route", "code review", "skills", "--json") == 0
+        data = json.loads(capsys.readouterr().out)
+        assert data["query"] == "code review"
+        assert data["fallback"] is False
+        assert data["matches"][0]["reasons"]
+
+    def test_route_honest_fallback(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys
+    ) -> None:
+        assert run_cli(monkeypatch, "route", "quantum weather", str(tmp_path), "--json") == 1
+        data = json.loads(capsys.readouterr().out)
+        assert data["fallback"] is True and data["matches"] == []
