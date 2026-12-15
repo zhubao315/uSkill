@@ -111,6 +111,21 @@ record = runtime.run(skill, {"text": "..."})
 print(record.status, record.result, record.usage, record.execution_time)
 ```
 
+## V2.2 新能力（2026-12）
+
+- **任务路由（确定性、可解释）**：`uskills route "帮我做跑步训练复盘"`——任务文本
+  → 技能匹配，输出分数与命中依据；无命中如实报 fallback，不返回最近猜测。
+  Python API：`TaskRouter(SkillRegistryV3(...).all_records()).route(query)`。
+- **跨技能工作流编排**：`WorkflowPlan/WorkflowRunner`——顺序步骤、审批门（未授权
+  记 `denied`）、JSON 检查点、失败即停、`resume` 只重跑未成功步骤；执行器注入式，
+  离线可测。
+- **Agent 声明注册**：`AgentRegistry.from_file(registry.json)`——严格校验 id/
+  L0–L4/审计状态词表，默认最弱诚实状态；主站 Agent Hub 注册表同构。
+- **四级权限模型**：`AccessTier`（read_only / write_with_approval / privileged /
+  destructive）+ `requires_approval()`，与粗粒度 `Permission` 并存。
+- **MCP 工具元数据补全**：`register_mcp_tool` 现映射 `outputSchema` 与 `risk_tier`
+  元数据（不放宽最小权限默认值）。
+
 ## V2.1 新能力（2026-12）
 
 - **Linear 暗黑设计系统**：文档站默认暗色主题（`#08090A` 画布 / `#141517` 卡片 /
