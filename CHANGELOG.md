@@ -8,6 +8,18 @@ The package version is defined in `core/uskills/_version.py`.
 ## [Unreleased]
 
 ### Added
+- **Agent Gateway v1（只读远程入口，Round 2 PROMPT 02）**：`gateway/` 包——
+  FastAPI 工厂 + 三档运行模式（LOCAL / PRIVATE_NETWORK / REMOTE_AUTHENTICATED）
+  bearer 认证 + 滑动窗口限流 + 统一错误信封；端点 /healthz、/v1/agents、
+  /v1/skills、/v1/tasks（TaskRouter 路由，**不执行**，响应含
+  `execution: NOT_STARTED` 诚实字段）、/v1/runs、/v1/approvals（只读视图）、
+  /v1/events（AuditLogger 尾部）。新增 `gateway/mcp_client.py`：无外部依赖的
+  stdio JSON-RPC MCP **客户端**（initialize 握手 / tools/list / tools/call /
+  resources/read、select() 硬超时、死连接显式报错 + 一次重连重新握手、
+  逐 Tool 授权白名单、调用证据参数只留摘要）。设计文档 5 份于
+  `docs/gateway/`。新增 15 项测试（Gateway API/认证/限流 9 + MCP 真实
+  协议对端会话 6；共 357 项全绿）。部署 PENDING（无已批准服务器环境，
+  见 docs/gateway/DEPLOYMENT_PLAN.md 的诚实门禁）。
 - **CLI `uskills route`（易用性 U2）**：任务自由文本 → 技能匹配的命令化入口，
   复用 `TaskRouter` 确定性计分；输出含分数与命中依据（`· tag 'code' (+3.0)`），
   `--json` 供脚本消费；无命中如实退出码 1 并提示替代命令，不返回最近猜测。
