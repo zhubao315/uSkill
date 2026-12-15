@@ -20,7 +20,8 @@ def _skill(root: Path, name: str, description: str) -> None:
     d = root / name
     d.mkdir(parents=True, exist_ok=True)
     (d / "SKILL.md").write_text(
-        f"---\nname: {name}\ndescription: {description}\n---\n\n# Body\n", encoding="utf-8"
+        f"---\nname: {name}\ndescription: {description}\n---\n\n# Body\n",
+        encoding="utf-8",
     )
 
 
@@ -33,8 +34,16 @@ def env(tmp_path: Path):
     agents_file = tmp_path / "agents.json"
     agents_file.write_text(
         json.dumps(
-            {"agents": [{"id": "active-life-insight", "name": "Active Life Insight",
-                         "description": "sports health", "verification_status": "VERIFIED"}]}
+            {
+                "agents": [
+                    {
+                        "id": "active-life-insight",
+                        "name": "Active Life Insight",
+                        "description": "sports health",
+                        "verification_status": "VERIFIED",
+                    }
+                ]
+            }
         ),
         encoding="utf-8",
     )
@@ -43,8 +52,12 @@ def env(tmp_path: Path):
 
 def _client(env, **kw):
     app = create_gateway_app(
-        mode="LOCAL", skills_root=env["skills"], state_dir=env["state"],
-        agents_file=env["agents"], tokens={}, **kw,
+        mode="LOCAL",
+        skills_root=env["skills"],
+        state_dir=env["state"],
+        agents_file=env["agents"],
+        tokens={},
+        **kw,
     )
     return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://gw")
 
@@ -89,8 +102,10 @@ async def test_task_routing_persisted_and_audited(env):
         events = await c.get("/v1/events")
     assert got.json()["task_id"] == body["task_id"]
     assert body["task_id"] in [t["task_id"] for t in listing.json()["tasks"]]
-    assert any(e.get("action", "").endswith("task_routed") or "task_routed" in json.dumps(e)
-               for e in events.json()["events"])
+    assert any(
+        e.get("action", "").endswith("task_routed") or "task_routed" in json.dumps(e)
+        for e in events.json()["events"]
+    )
 
 
 @pytest.mark.anyio
@@ -108,10 +123,15 @@ async def test_approvals_and_runs_readback(env):
 
 # ---- auth mode ----
 
+
 def _remote_client(env, tokens, **kw):
     app = create_gateway_app(
-        mode="PRIVATE_NETWORK", skills_root=env["skills"], state_dir=env["state"],
-        agents_file=env["agents"], tokens=tokens, **kw,
+        mode="PRIVATE_NETWORK",
+        skills_root=env["skills"],
+        state_dir=env["state"],
+        agents_file=env["agents"],
+        tokens=tokens,
+        **kw,
     )
     return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://gw")
 
@@ -132,8 +152,12 @@ async def test_private_network_mode_requires_token(env):
 
 def test_private_network_mode_rejects_empty_tokens(env):
     with pytest.raises(ValueError):
-        create_gateway_app(mode="PRIVATE_NETWORK", skills_root=env["skills"],
-                           state_dir=env["state"], tokens={})
+        create_gateway_app(
+            mode="PRIVATE_NETWORK",
+            skills_root=env["skills"],
+            state_dir=env["state"],
+            tokens={},
+        )
 
 
 @pytest.mark.anyio

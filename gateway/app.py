@@ -78,8 +78,10 @@ def create_gateway_app(
     runs = RunStore(Path(state_dir) / "runs")
     tasks = TaskStore(Path(state_dir) / "tasks")
     audit = AuditLogger(Path(state_dir) / "audit.jsonl")
-    agents_path = Path(agents_file) if agents_file else (
-        Path(DEFAULT_AGENTS_FILE) if DEFAULT_AGENTS_FILE else None
+    agents_path = (
+        Path(agents_file)
+        if agents_file
+        else (Path(DEFAULT_AGENTS_FILE) if DEFAULT_AGENTS_FILE else None)
     )
     agent_registry: AgentRegistry | None = None
     if agents_path and Path(agents_path).is_file():
@@ -108,14 +110,18 @@ def create_gateway_app(
             return {
                 "agents": [],
                 "note": "no agent registry file configured (USKILL_GATEWAY_AGENTS); "
-                        "the ecosystem registry lives in zhubao315.github.io",
+                "the ecosystem registry lives in zhubao315.github.io",
             }
         return {"agents": [a.to_dict() for a in agent_registry.all()]}
 
     @app.get("/v1/agents/{agent_id}")
     def get_agent(agent_id: str, request: Request) -> JSONResponse:
         if agent_registry is None:
-            raise GatewayError(404, "agent_registry_not_configured", "no agent registry file configured")
+            raise GatewayError(
+                404,
+                "agent_registry_not_configured",
+                "no agent registry file configured",
+            )
         record = agent_registry.get(agent_id)
         if record is None:
             raise GatewayError(404, "agent_not_found", f"agent {agent_id!r} not found")
@@ -149,8 +155,12 @@ def create_gateway_app(
             note="v1 gateway routes only; execution arrives with the executor milestone",
         )
         tasks.save(record)
-        audit.log("gateway.task_routed", skill_id=",".join(m.skill_id for m in result.matches),
-                  principal=record.principal_id, task_id=record.task_id)
+        audit.log(
+            "gateway.task_routed",
+            skill_id=",".join(m.skill_id for m in result.matches),
+            principal=record.principal_id,
+            task_id=record.task_id,
+        )
         return JSONResponse(record.to_dict(), status_code=201)
 
     @app.get("/v1/tasks")
@@ -189,19 +199,24 @@ def create_gateway_app(
             except FileNotFoundError:
                 continue
             if record.status == StepState.WAITING_APPROVAL:
-                waiting.append({"run_id": run_id, "skill_id": record.skill_id,
-                                "started_at": record.started_at})
+                waiting.append(
+                    {
+                        "run_id": run_id,
+                        "skill_id": record.skill_id,
+                        "started_at": record.started_at,
+                    }
+                )
         return {
             "approvals": waiting,
             "note": "v1 is read-only: approve/deny via the local uSkill CLI "
-                    "(uskills runtime resume); POST arrives with the executor milestone",
+            "(uskills runtime resume); POST arrives with the executor milestone",
         }
 
     # ---- events (audit tail) ----
     @app.get("/v1/events")
     def list_events(request: Request, limit: int = 100) -> dict[str, Any]:
         events = audit.read()
-        return {"events": events[-min(limit, 500):], "count": len(events)}
+        return {"events": events[-min(limit, 500) :], "count": len(events)}
 
     return app
 

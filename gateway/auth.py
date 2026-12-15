@@ -27,7 +27,7 @@ from starlette.types import ASGIApp
 from .errors import error_response
 
 TOKEN_ENV = "USKILL_GATEWAY_TOKENS"  # JSON: {"<token>": "<principal>"} or comma list
-MODE_ENV = "USKILL_GATEWAY_MODE"     # LOCAL | PRIVATE_NETWORK | REMOTE_AUTHENTICATED
+MODE_ENV = "USKILL_GATEWAY_MODE"  # LOCAL | PRIVATE_NETWORK | REMOTE_AUTHENTICATED
 VALID_MODES = {"LOCAL", "PRIVATE_NETWORK", "REMOTE_AUTHENTICATED"}
 
 PRIVATE_NETS = [
@@ -66,7 +66,11 @@ def load_tokens(raw: str | None = None) -> dict[str, Principal]:
         data: dict[str, Any] = json.loads(raw)
         return {token: Principal(principal_id=str(pid)) for token, pid in data.items()}
     # comma-separated list → anonymous-ish principals token-1, token-2, ...
-    return {t.strip(): Principal(principal_id=f"token-{i + 1}") for i, t in enumerate(raw.split(",")) if t.strip()}
+    return {
+        t.strip(): Principal(principal_id=f"token-{i + 1}")
+        for i, t in enumerate(raw.split(","))
+        if t.strip()
+    }
 
 
 class _SlidingWindow:
@@ -118,20 +122,38 @@ class GatewayAuth(BaseHTTPMiddleware):
 
         client_ip = request.client.host if request.client else ""
         if self._mode == "LOCAL" and client_ip and not _is_private(client_ip):
-            return error_response(403, "local_mode_only", "gateway is in LOCAL mode", request_id=request_id)
+            return error_response(
+                403,
+                "local_mode_only",
+                "gateway is in LOCAL mode",
+                request_id=request_id,
+            )
         if self._mode == "PRIVATE_NETWORK" and client_ip and not _is_private(client_ip):
-            return error_response(403, "private_network_only", "peer is outside private networks", request_id=request_id)
+            return error_response(
+                403,
+                "private_network_only",
+                "peer is outside private networks",
+                request_id=request_id,
+            )
 
         if self._mode != "LOCAL":
             header = request.headers.get("authorization", "")
             token = header[7:].strip() if header.lower().startswith("bearer ") else ""
             principal = self._tokens.get(token) if token else None
             if principal is None:
-                return error_response(401, "unauthorized", "valid bearer token required", request_id=request_id)
+                return error_response(
+                    401,
+                    "unauthorized",
+                    "valid bearer token required",
+                    request_id=request_id,
+                )
             request.state.principal = principal
             if not self._limiter.allow(principal.principal_id):
                 return error_response(
-                    429, "rate_limited", "rate limit exceeded", request_id=request_id,
+                    429,
+                    "rate_limited",
+                    "rate limit exceeded",
+                    request_id=request_id,
                     headers={"Retry-After": "60"},
                 )
         response = await call_next(request)

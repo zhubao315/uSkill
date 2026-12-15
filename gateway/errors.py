@@ -26,7 +26,12 @@ class GatewayError(Exception):
 
 
 def error_response(
-    status: int, code: str, message: str, *, request_id: str = "", headers: dict[str, str] | None = None
+    status: int,
+    code: str,
+    message: str,
+    *,
+    request_id: str = "",
+    headers: dict[str, str] | None = None,
 ) -> JSONResponse:
     body: dict[str, Any] = {"error": {"code": code, "message": message, "request_id": request_id}}
     return JSONResponse(status_code=status, content=body, headers=headers)
@@ -35,9 +40,15 @@ def error_response(
 async def gateway_error_handler(request: Request, exc: Exception) -> Response:
     if isinstance(exc, GatewayError):
         return error_response(
-            exc.status, exc.code, exc.message, request_id=getattr(request.state, "request_id", "")
+            exc.status,
+            exc.code,
+            exc.message,
+            request_id=getattr(request.state, "request_id", ""),
         )
     # Never leak internals: unexpected errors collapse to a generic 500.
     return error_response(
-        500, "internal_error", "internal error", request_id=getattr(request.state, "request_id", "")
+        500,
+        "internal_error",
+        "internal error",
+        request_id=getattr(request.state, "request_id", ""),
     )

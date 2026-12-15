@@ -147,14 +147,27 @@ class MCPClient:
         with self._lock:
             req_id = self._next_id
             self._next_id += 1
-            self._send({"jsonrpc": "2.0", "id": req_id, "method": method, "params": params or {}})
+            self._send(
+                {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "method": method,
+                    "params": params or {},
+                }
+            )
             msg = self._recv(req_id)
             if "error" in msg:
                 err = msg["error"]
-                raise MCPError(str(err.get("message", "rpc error")), code=err.get("code"), data=err.get("data"))
+                raise MCPError(
+                    str(err.get("message", "rpc error")),
+                    code=err.get("code"),
+                    data=err.get("data"),
+                )
             return msg.get("result", {})
 
-    def _request_with_reconnect(self, method: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
+    def _request_with_reconnect(
+        self, method: str, params: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         try:
             return self._request(method, params)
         except (MCPError, OSError):
@@ -190,10 +203,17 @@ class MCPClient:
         if self._authorized is not None and name not in self._authorized:
             raise MCPError(f"tool {name!r} is not in the authorized set", code=-32601)
         started = _now()
-        result = self._request_with_reconnect("tools/call", {"name": name, "arguments": arguments or {}})
+        result = self._request_with_reconnect(
+            "tools/call", {"name": name, "arguments": arguments or {}}
+        )
         self.evidence.calls.append(
-            {"tool": name, "arguments_hash": _digest(arguments or {}), "at": started, "ended_at": _now(),
-             "is_error": bool(result.get("isError"))}
+            {
+                "tool": name,
+                "arguments_hash": _digest(arguments or {}),
+                "at": started,
+                "ended_at": _now(),
+                "is_error": bool(result.get("isError")),
+            }
         )
         return result
 
@@ -204,4 +224,6 @@ class MCPClient:
 def _digest(value: Any) -> str:
     import hashlib
 
-    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, ensure_ascii=False).encode()
+    ).hexdigest()[:16]

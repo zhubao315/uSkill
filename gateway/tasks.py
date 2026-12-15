@@ -67,7 +67,9 @@ class TaskStore:
 
     def save(self, record: TaskRecord) -> Path:
         path = self._root / f"{record.task_id}.json"
-        path.write_text(json.dumps(record.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+        path.write_text(
+            json.dumps(record.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8"
+        )
         return path
 
     def load(self, task_id: str) -> TaskRecord | None:
