@@ -113,6 +113,9 @@ class GatewayAuth(BaseHTTPMiddleware):
             raise ValueError(f"mode {mode} requires at least one token ({TOKEN_ENV})")
         self._limiter = _SlidingWindow(rate_limit, rate_window_s)
 
+    # Paths exempt from bearer auth (liveness probes; no data, no state).
+    PUBLIC_PATHS = {"/healthz"}
+
     async def dispatch(self, request, call_next):
         import secrets
 
@@ -136,7 +139,9 @@ class GatewayAuth(BaseHTTPMiddleware):
                 request_id=request_id,
             )
 
-        if self._mode != "LOCAL":
+        # Liveness probe is public by design (docs/gateway/API_CONTRACT.md);
+        # it exposes only version/mode/counters, never skill or task data.
+        if self._mode != "LOCAL" and request.url.path not in self.PUBLIC_PATHS:
             header = request.headers.get("authorization", "")
             token = header[7:].strip() if header.lower().startswith("bearer ") else ""
             principal = self._tokens.get(token) if token else None

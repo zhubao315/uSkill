@@ -140,9 +140,12 @@ def _remote_client(env, tokens, **kw):
 async def test_private_network_mode_requires_token(env):
     tokens = {"sekret": Principal(principal_id="alice")}
     async with _remote_client(env, tokens) as c:
+        health = await c.get("/healthz")  # public liveness probe by contract
         no_token = await c.get("/v1/skills")
         bad = await c.get("/v1/skills", headers={"Authorization": "Bearer wrong"})
         ok = await c.get("/v1/skills", headers={"Authorization": "Bearer sekret"})
+    assert health.status_code == 200  # /healthz needs no token in any mode
+    assert health.json()["execution"] == "read-only"
     assert no_token.status_code == 401
     assert no_token.json()["error"]["code"] == "unauthorized"
     assert bad.status_code == 401

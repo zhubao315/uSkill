@@ -7,7 +7,16 @@ The package version is defined in `core/uskills/_version.py`.
 
 ## [Unreleased]
 
+### Fixed
+- **Gateway /healthz 免认证修复**：部署 Smoke Test 发现 bearer 中间件把
+  `/healthz` 也拦了（与设计契约「存活探针公开」矛盾）。新增 PUBLIC_PATHS
+  豁免；healthz 只暴露 version/mode/计数，不含技能与任务数据。补契约测试
+  （非 LOCAL 模式无 token 时 healthz 必须 200 且其余端点 401）。
+
 ### Added
+- **`uskills[gateway]` 依赖组**：Agent Gateway 运行所需的 fastapi/uvicorn 正式入
+  `pyproject.toml`（此前 gateway 代码依赖未声明）；dev 组补 httpx/anyio（Gateway
+  测试所需）。部署：`pip install -e ".[gateway]"`。
 - **Agent Gateway v1（只读远程入口，Round 2 PROMPT 02）**：`gateway/` 包——
   FastAPI 工厂 + 三档运行模式（LOCAL / PRIVATE_NETWORK / REMOTE_AUTHENTICATED）
   bearer 认证 + 滑动窗口限流 + 统一错误信封；端点 /healthz、/v1/agents、
