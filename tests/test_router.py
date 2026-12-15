@@ -8,15 +8,40 @@ from core.uskills.router import TaskRouter, tokenize
 
 def _record(skill_id: str, name: str, description: str = "", **kw) -> SkillRecord:
     return SkillRecord(
-        skill_id=skill_id, name=name, description=description, format="agent-skill", path=f"skills/{skill_id}", **kw
+        skill_id=skill_id,
+        name=name,
+        description=description,
+        format="agent-skill",
+        path=f"skills/{skill_id}",
+        **kw,
     )
 
 
 RECORDS = [
-    _record("running-coach", "跑步训练复盘", "分析配速距离心率与训练分布", tags=["running", "coros"], category="MEASURE"),
-    _record("health-insight", "健康趋势洞察", "睡眠 HRV 静息心率恢复分析", tags=["health", "recovery"], category="MEASURE"),
-    _record("seo-growth", "SEO Growth Master", "search engine optimization and content strategy", tags=["seo", "geo"], category="BUILD"),
-    _record("memoir-helper", "人生记忆整理", "时间线 人物 故事编排", tags=["memory"], category="CREATE"),
+    _record(
+        "running-coach",
+        "跑步训练复盘",
+        "分析配速距离心率与训练分布",
+        tags=["running", "coros"],
+        category="MEASURE",
+    ),
+    _record(
+        "health-insight",
+        "健康趋势洞察",
+        "睡眠 HRV 静息心率恢复分析",
+        tags=["health", "recovery"],
+        category="MEASURE",
+    ),
+    _record(
+        "seo-growth",
+        "SEO Growth Master",
+        "search engine optimization and content strategy",
+        tags=["seo", "geo"],
+        category="BUILD",
+    ),
+    _record(
+        "memoir-helper", "人生记忆整理", "时间线 人物 故事编排", tags=["memory"], category="CREATE"
+    ),
 ]
 
 

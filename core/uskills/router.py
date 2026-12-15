@@ -155,7 +155,11 @@ class TaskRouter:
         if shared_desc:
             # Diminishing returns: repeated description hits must not drown
             # identity signals. Cap the description contribution.
-            hit(min(WEIGHT_DESCRIPTION * len(shared_desc), 3.0), "description", ",".join(shared_desc[:5]))
+            hit(
+                min(WEIGHT_DESCRIPTION * len(shared_desc), 3.0),
+                "description",
+                ",".join(shared_desc[:5]),
+            )
 
         return score, reasons
 

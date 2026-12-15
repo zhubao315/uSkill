@@ -98,7 +98,9 @@ class AgentRecord:
             )
         maturity = str(data.get("maturity_level", "L0")).upper()
         if maturity not in MATURITY_LEVELS:
-            raise AgentRegistryError(f"agent {record_id!r}: maturity_level {maturity!r} not in L0-L4")
+            raise AgentRegistryError(
+                f"agent {record_id!r}: maturity_level {maturity!r} not in L0-L4"
+            )
         capabilities = data.get("capabilities") or []
         if not isinstance(capabilities, list) or not all(isinstance(c, str) for c in capabilities):
             raise AgentRegistryError(f"agent {record_id!r}: capabilities must be a list of strings")

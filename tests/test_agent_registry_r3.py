@@ -44,9 +44,15 @@ def test_registry_rejects_duplicates_and_searches() -> None:
     registry = AgentRegistry(
         [
             AgentRecord.from_dict(
-                {"id": "active-life", "name": "Active Life Insight", "capabilities": ["跑步分析", "健康趋势"]}
+                {
+                    "id": "active-life",
+                    "name": "Active Life Insight",
+                    "capabilities": ["跑步分析", "健康趋势"],
+                }
             ),
-            AgentRecord.from_dict({"id": "knowledge", "name": "Knowledge", "capabilities": ["知识检索"]}),
+            AgentRecord.from_dict(
+                {"id": "knowledge", "name": "Knowledge", "capabilities": ["知识检索"]}
+            ),
         ]
     )
     with pytest.raises(AgentRegistryError):

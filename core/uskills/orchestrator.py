@@ -181,13 +181,17 @@ class WorkflowRun:
             created_at=str(data.get("created_at", "")),
             updated_at=str(data.get("updated_at", "")),
         )
-        run.outcomes = {o.step_id: o for o in (StepOutcome.from_dict(x) for x in data.get("outcomes") or [])}
+        run.outcomes = {
+            o.step_id: o for o in (StepOutcome.from_dict(x) for x in data.get("outcomes") or [])
+        }
         return run
 
     def save(self, path: str | Path) -> Path:
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(json.dumps(self.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8")
+        target.write_text(
+            json.dumps(self.to_dict(), ensure_ascii=False, indent=2), encoding="utf-8"
+        )
         return target
 
     @classmethod

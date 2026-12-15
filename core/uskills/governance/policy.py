@@ -75,4 +75,10 @@ class PermissionPolicy:
             return False
 
 
-__all__ = ["Permission", "PermissionPolicy", "AccessTier", "APPROVAL_REQUIRED_TIERS", "requires_approval"]
+__all__ = [
+    "Permission",
+    "PermissionPolicy",
+    "AccessTier",
+    "APPROVAL_REQUIRED_TIERS",
+    "requires_approval",
+]
